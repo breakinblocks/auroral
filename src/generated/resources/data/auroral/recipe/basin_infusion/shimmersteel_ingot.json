@@ -1,0 +1,11 @@
+{
+  "type": "auroral:basin_infusion",
+  "aura_cost": 3,
+  "ingredient": {
+    "item": "auroral:unrefined_shimmersteel"
+  },
+  "result": {
+    "count": 1,
+    "id": "auroral:shimmersteel_ingot"
+  }
+}

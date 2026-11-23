@@ -35,6 +35,7 @@
   "auroral.configuration.play_aurora_ambient_sound.tooltip": "Play aurora music and the sounds announcing the start and end of an aurora.",
   "auroral.configuration.show_aurora_effect": "Aurora Sky Effect",
   "auroral.configuration.show_aurora_effect.tooltip": "Show the aurora sky ribbons. This setting only affects your visuals.",
+  "auroral.jei.basin_infusion.aura_cost": "Aura Cost: %s",
   "auroral.jei.basin_infusion.tooltip": "Requires Liquid Aura (collected during Aurora)",
   "auroral.jei.category.basin_infusion": "Basin Infusion",
   "block.auroral.aurora_bloom": "Aurora Bloom",

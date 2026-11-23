@@ -218,6 +218,8 @@ public class AuroralConfig {
      */
     public static class StartupConfig {
         public final ModConfigSpec.IntValue snowballMaxStackSize;
+        public final ModConfigSpec.BooleanValue frozenPetalsAwkwardPotion;
+        public final ModConfigSpec.BooleanValue glowLeekNightVisionPotion;
 
         StartupConfig(ModConfigSpec.Builder builder) {
             builder.comment("Auroral Startup Configuration",
@@ -227,6 +229,16 @@ public class AuroralConfig {
             snowballMaxStackSize = builder
                 .comment("Maximum stack size for snowballs (vanilla default is 16)")
                 .defineInRange("snowball_max_stack_size", 64, 16, 64);
+
+            builder.pop().push("brewing");
+
+            frozenPetalsAwkwardPotion = builder
+                .comment("Allow brewing a Water Bottle with Frozen Petals to make an Awkward Potion")
+                .define("frozen_petals_awkward_potion", true);
+
+            glowLeekNightVisionPotion = builder
+                .comment("Allow brewing an Awkward Potion with a Glow Leek to make a Potion of Night Vision")
+                .define("glow_leek_night_vision_potion", true);
 
             builder.pop();
         }

@@ -2,8 +2,8 @@ package com.breakinblocks.auroral.block;
 
 import com.mojang.serialization.MapCodec;
 import com.breakinblocks.auroral.registry.ModBlockEntities;
-import com.breakinblocks.auroral.registry.ModBlocks;
-import com.breakinblocks.auroral.registry.ModItems;
+import com.breakinblocks.auroral.recipe.BasinInfusionRecipe;
+import com.breakinblocks.auroral.registry.ModRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -13,7 +13,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -31,6 +32,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
 
 /**
  * The Glacial Basin is the primary workstation for Auroral.
@@ -120,19 +123,22 @@ public class GlacialBasinBlock extends BaseEntityBlock {
         int auraLevel = state.getValue(AURA_LEVEL);
 
         // Try infusion based on item type and aura requirements
-        InfusionRecipe recipe = getInfusionRecipe(stack);
-        if (recipe != null) {
-            if (auraLevel >= recipe.auraCost) {
+        Optional<RecipeHolder<BasinInfusionRecipe>> match = findInfusion(level, stack);
+        if (match.isPresent()) {
+            BasinInfusionRecipe recipe = match.get().value();
+            if (auraLevel >= recipe.auraCost()) {
+                ItemStack result = recipe.assemble(new SingleRecipeInput(stack), level.registryAccess());
+
                 // Perform infusion
                 stack.shrink(1);
 
                 // Give result to player
-                if (!player.getInventory().add(recipe.result.copy())) {
-                    player.drop(recipe.result.copy(), false);
+                if (!player.getInventory().add(result)) {
+                    player.drop(result, false);
                 }
 
                 // Consume the required aura
-                int newAuraLevel = auraLevel - recipe.auraCost;
+                int newAuraLevel = auraLevel - recipe.auraCost();
                 level.setBlock(pos, state.setValue(AURA_LEVEL, newAuraLevel), 3);
                 basin.setAuraLevel(newAuraLevel);
 
@@ -143,7 +149,7 @@ public class GlacialBasinBlock extends BaseEntityBlock {
             } else {
                 // Not enough aura - show message
                 player.displayClientMessage(
-                    Component.translatable("block.auroral.glacial_basin.not_enough_aura", recipe.auraCost),
+                    Component.translatable("block.auroral.glacial_basin.not_enough_aura", recipe.auraCost()),
                     true
                 );
                 return ItemInteractionResult.CONSUME;
@@ -170,56 +176,15 @@ public class GlacialBasinBlock extends BaseEntityBlock {
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    /**
-     * Record for basin infusion recipes with aura cost.
-     */
-    public record InfusionRecipe(ItemStack result, int auraCost) {}
-
-    /**
-     * Gets the infusion recipe for the given item, including aura cost.
-     * Returns null if no valid infusion exists.
-     */
-    public static InfusionRecipe getInfusionRecipe(ItemStack input) {
+    public static Optional<RecipeHolder<BasinInfusionRecipe>> findInfusion(Level level, ItemStack input) {
         if (input.isEmpty()) {
-            return null;
+            return Optional.empty();
         }
-
-        // Unrefined Shimmersteel -> Shimmersteel Ingot (costs FULL aura - 3 levels)
-        if (input.is(ModItems.UNREFINED_SHIMMERSTEEL.get())) {
-            return new InfusionRecipe(new ItemStack(ModItems.SHIMMERSTEEL_INGOT.get()), MAX_AURA_LEVEL);
-        }
-
-        // Woven Leather -> Shimmerweave Fabric (costs 1 aura level)
-        if (input.is(ModItems.WOVEN_LEATHER.get())) {
-            return new InfusionRecipe(new ItemStack(ModItems.SHIMMERWEAVE_FABRIC.get()), 1);
-        }
-
-        // Frozen Petals -> Aurora Shard (costs 1 aura level)
-        if (input.is(ModItems.FROZEN_PETALS.get())) {
-            return new InfusionRecipe(new ItemStack(ModItems.AURORA_SHARD.get()), 1);
-        }
-
-        // Ice -> Shimmering Ice (costs 1 aura level)
-        if (input.is(net.minecraft.world.item.Items.ICE)) {
-            return new InfusionRecipe(new ItemStack(ModBlocks.SHIMMERING_ICE.asItem()), 1);
-        }
-
-        return null;
+        return level.getRecipeManager()
+            .getRecipeFor(ModRecipes.BASIN_INFUSION_TYPE.get(), new SingleRecipeInput(input), level);
     }
 
-    /**
-     * Gets the result of infusing the given item.
-     * Returns empty stack if no valid infusion exists.
-     */
-    public static ItemStack getInfusionResult(ItemStack input) {
-        InfusionRecipe recipe = getInfusionRecipe(input);
-        return recipe != null ? recipe.result.copy() : ItemStack.EMPTY;
-    }
-
-    /**
-     * Checks if the given item can be infused in the basin.
-     */
-    public static boolean canInfuse(ItemStack input) {
-        return getInfusionRecipe(input) != null;
+    public static boolean canInfuse(Level level, ItemStack input) {
+        return findInfusion(level, input).isPresent();
     }
 }

@@ -2,19 +2,17 @@ package com.breakinblocks.auroral.integration.jei;
 
 import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.registry.ModBlocks;
-import com.breakinblocks.auroral.registry.ModItems;
+import com.breakinblocks.auroral.registry.ModRecipes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * JEI plugin for Auroral.
@@ -38,33 +36,14 @@ public class AuroralJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        List<BasinInfusionRecipe> basinRecipes = new ArrayList<>();
-
-        // Unrefined Shimmersteel -> Shimmersteel Ingot
-        basinRecipes.add(new BasinInfusionRecipe(
-            new ItemStack(ModItems.UNREFINED_SHIMMERSTEEL.get()),
-            new ItemStack(ModItems.SHIMMERSTEEL_INGOT.get())
-        ));
-
-        // Woven Leather -> Shimmerweave Fabric
-        basinRecipes.add(new BasinInfusionRecipe(
-            new ItemStack(ModItems.WOVEN_LEATHER.get()),
-            new ItemStack(ModItems.SHIMMERWEAVE_FABRIC.get())
-        ));
-
-        // Frozen Petals -> Aurora Shard
-        basinRecipes.add(new BasinInfusionRecipe(
-            new ItemStack(ModItems.FROZEN_PETALS.get()),
-            new ItemStack(ModItems.AURORA_SHARD.get())
-        ));
-
-        // Ice -> Shimmering Ice
-        basinRecipes.add(new BasinInfusionRecipe(
-            new ItemStack(Items.ICE),
-            new ItemStack(ModBlocks.SHIMMERING_ICE.asItem())
-        ));
-
-        registration.addRecipes(BasinInfusionRecipeCategory.RECIPE_TYPE, basinRecipes);
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        registration.addRecipes(
+            BasinInfusionRecipeCategory.RECIPE_TYPE,
+            level.getRecipeManager().getAllRecipesFor(ModRecipes.BASIN_INFUSION_TYPE.get())
+        );
     }
 
     @Override

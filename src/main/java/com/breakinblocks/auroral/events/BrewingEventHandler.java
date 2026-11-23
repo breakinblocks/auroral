@@ -1,6 +1,7 @@
 package com.breakinblocks.auroral.events;
 
 import com.breakinblocks.auroral.Auroral;
+import com.breakinblocks.auroral.config.AuroralConfig;
 import com.breakinblocks.auroral.registry.ModItems;
 import net.minecraft.world.item.alchemy.Potions;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -25,10 +26,14 @@ public class BrewingEventHandler {
         var builder = event.getBuilder();
 
         // Frozen Petals: Water Bottle → Awkward Potion (like Nether Wart)
-        builder.addMix(Potions.WATER, ModItems.FROZEN_PETALS.get(), Potions.AWKWARD);
+        if (AuroralConfig.STARTUP.frozenPetalsAwkwardPotion.get()) {
+            builder.addMix(Potions.WATER, ModItems.FROZEN_PETALS.get(), Potions.AWKWARD);
+        }
 
         // Glow Leek: Awkward Potion → Night Vision Potion (alternate to Golden Carrot)
-        builder.addMix(Potions.AWKWARD, ModItems.GLOW_LEEK.get(), Potions.NIGHT_VISION);
+        if (AuroralConfig.STARTUP.glowLeekNightVisionPotion.get()) {
+            builder.addMix(Potions.AWKWARD, ModItems.GLOW_LEEK.get(), Potions.NIGHT_VISION);
+        }
 
         Auroral.LOGGER.debug("Registered Auroral brewing recipes");
     }
