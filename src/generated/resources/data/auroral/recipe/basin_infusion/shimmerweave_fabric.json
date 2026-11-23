@@ -1,0 +1,7 @@
+{
+  "type": "auroral:basin_infusion",
+  "ingredient": "auroral:woven_leather",
+  "result": {
+    "id": "auroral:shimmerweave_fabric"
+  }
+}

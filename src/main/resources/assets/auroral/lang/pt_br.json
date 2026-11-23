@@ -29,6 +29,7 @@
   "advancement.auroral.warden_slayer.title": "Luz na Escuridão",
   "auroral.config.aurora_chance": "Chance de Aurora",
   "auroral.config.aurora_repair_rate": "Taxa de Reparo da Aurora",
+  "auroral.jei.basin_infusion.aura_cost": "Custo de Aura: %s",
   "auroral.jei.basin_infusion.tooltip": "Requer Aura Líquida (coletada durante a Aurora)",
   "auroral.jei.category.basin_infusion": "Infusão na Bacia",
   "block.auroral.aurora_bloom": "Flor da Aurora",

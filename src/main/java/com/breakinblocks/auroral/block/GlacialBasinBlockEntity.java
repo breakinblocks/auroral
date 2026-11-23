@@ -1,6 +1,7 @@
 package com.breakinblocks.auroral.block;
 
 import com.breakinblocks.auroral.config.AuroralConfig;
+import com.breakinblocks.auroral.recipe.BasinInfusionRecipe;
 import com.breakinblocks.auroral.registry.ModBlockEntities;
 import com.breakinblocks.auroral.util.AuroraHelper;
 import com.breakinblocks.auroral.util.BiomeHelper;
@@ -12,6 +13,8 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,6 +28,8 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
 
 public class GlacialBasinBlockEntity extends BlockEntity {
 
@@ -93,14 +98,15 @@ public class GlacialBasinBlockEntity extends BlockEntity {
         int inputAmt = inventory.getAmountAsInt(SLOT_INPUT);
         if (inputRes.isEmpty() || inputAmt < 1) return;
 
-        GlacialBasinBlock.InfusionRecipe recipe = GlacialBasinBlock.getInfusionRecipe(inputRes.toStack(1));
-        if (recipe == null) return;
+        Optional<RecipeHolder<BasinInfusionRecipe>> match = GlacialBasinBlock.findInfusion(level, inputRes.toStack(1));
+        if (match.isEmpty()) return;
+        BasinInfusionRecipe recipe = match.get().value();
 
         BlockState state = getBlockState();
         int aura = state.getValue(GlacialBasinBlock.AURA_LEVEL);
         if (aura < recipe.auraCost()) return;
 
-        ItemStack result = recipe.result();
+        ItemStack result = recipe.assemble(new SingleRecipeInput(inputRes.toStack(1)));
         ItemResource outputRes = inventory.getResource(SLOT_OUTPUT);
         int outputAmt = inventory.getAmountAsInt(SLOT_OUTPUT);
         ItemResource resultRes = ItemResource.of(result);
@@ -214,6 +220,10 @@ public class GlacialBasinBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    private boolean canInfuse(ItemResource resource) {
+        return level != null && GlacialBasinBlock.canInfuse(level, resource.toStack(1));
+    }
+
     private final class RestrictedView implements ResourceHandler<ItemResource> {
         @Override public int size() { return inventory.size(); }
         @Override public ItemResource getResource(int index) { return inventory.getResource(index); }
@@ -222,13 +232,13 @@ public class GlacialBasinBlockEntity extends BlockEntity {
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return index == SLOT_INPUT && GlacialBasinBlock.canInfuse(resource.toStack(1));
+            return index == SLOT_INPUT && canInfuse(resource);
         }
 
         @Override
         public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
             if (index != SLOT_INPUT) return 0;
-            if (!GlacialBasinBlock.canInfuse(resource.toStack(1))) return 0;
+            if (!canInfuse(resource)) return 0;
             return inventory.insert(index, resource, amount, transaction);
         }
 

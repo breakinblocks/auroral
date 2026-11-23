@@ -13,6 +13,7 @@ import com.breakinblocks.auroral.registry.ModEntities;
 import com.breakinblocks.auroral.registry.ModItems;
 import com.breakinblocks.auroral.registry.ModMenuTypes;
 import com.breakinblocks.auroral.registry.ModParticles;
+import com.breakinblocks.auroral.registry.ModRecipes;
 import com.breakinblocks.auroral.registry.ModSounds;
 import com.breakinblocks.auroral.events.EntityEventHandler;
 import com.breakinblocks.auroral.events.ItemEventHandler;
@@ -51,6 +52,7 @@ public class Auroral {
         ModSounds.SOUNDS.register(eventBus);
         ModParticles.PARTICLES.register(eventBus);
         ModMenuTypes.MENU_TYPES.register(eventBus);
+        ModRecipes.register(eventBus);
 
         // Register entity event handlers (for attributes)
         EntityEventHandler.register(eventBus);

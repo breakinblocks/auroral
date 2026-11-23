@@ -1,6 +1,8 @@
 package com.breakinblocks.auroral.datagen;
 
 import com.breakinblocks.auroral.Auroral;
+import com.breakinblocks.auroral.block.GlacialBasinBlock;
+import com.breakinblocks.auroral.recipe.BasinInfusionRecipe;
 import com.breakinblocks.auroral.registry.ModBlocks;
 import com.breakinblocks.auroral.registry.ModItems;
 import net.minecraft.core.HolderGetter;
@@ -15,7 +17,9 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -310,6 +314,18 @@ public class ModRecipeProvider extends RecipeProvider {
             .define('W', Items.WATER_BUCKET)
             .unlockedBy("has_snowball", has(Items.SNOWBALL))
             .save(this.output, Auroral.MOD_ID + ":ice_from_snowballs");
+
+        basinInfusion("shimmersteel_ingot", Ingredient.of(ModItems.UNREFINED_SHIMMERSTEEL.get()),
+            ModItems.SHIMMERSTEEL_INGOT.get(), GlacialBasinBlock.MAX_AURA_LEVEL);
+        basinInfusion("shimmerweave_fabric", Ingredient.of(ModItems.WOVEN_LEATHER.get()),
+            ModItems.SHIMMERWEAVE_FABRIC.get(), 1);
+        basinInfusion("aurora_shard", Ingredient.of(ModItems.FROZEN_PETALS.get()), ModItems.AURORA_SHARD.get(), 1);
+        basinInfusion("shimmering_ice", Ingredient.of(Items.ICE), ModBlocks.SHIMMERING_ICE.asItem(), 1);
+    }
+
+    private void basinInfusion(String name, Ingredient ingredient, Item result, int auraCost) {
+        this.output.accept(ResourceKey.create(Registries.RECIPE, Auroral.id("basin_infusion/" + name)),
+            new BasinInfusionRecipe(ingredient, new ItemStackTemplate(result), auraCost), null);
     }
 
     /**

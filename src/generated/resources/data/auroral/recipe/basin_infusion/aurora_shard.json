@@ -1,0 +1,7 @@
+{
+  "type": "auroral:basin_infusion",
+  "ingredient": "auroral:frozen_petals",
+  "result": {
+    "id": "auroral:aurora_shard"
+  }
+}

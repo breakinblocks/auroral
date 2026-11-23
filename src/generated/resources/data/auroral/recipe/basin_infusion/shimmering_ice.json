@@ -1,0 +1,7 @@
+{
+  "type": "auroral:basin_infusion",
+  "ingredient": "minecraft:ice",
+  "result": {
+    "id": "auroral:shimmering_ice"
+  }
+}
