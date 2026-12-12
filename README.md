@@ -2,7 +2,7 @@
 
 > *"The sky gives, the ice remembers."*
 
-A comprehensive winter expansion mod for Minecraft 26.1.2 (NeoForge 26.1.2.22-beta) centered around celestial energy, mystical metallurgy, and specialized survival.
+A comprehensive winter expansion mod for Minecraft 26.3 (NeoForge 26.3.0.119) centered around celestial energy, mystical metallurgy, and specialized survival.
 
 ## Overview
 
@@ -58,8 +58,8 @@ Bypass the Nether for your alchemical needs:
 
 ## Requirements
 
-- Minecraft 26.1.2
-- NeoForge 26.1.2.22-beta+
+- Minecraft 26.3
+- NeoForge 26.3.0.119+
 - Java 25
 
 ## Optional Dependencies
@@ -89,8 +89,8 @@ This project is licensed under the PolyForm Shield License 1.0.0 AND PolyForm Pe
 ## Credits
 
 - **Author**: Saereth
-- **Minecraft Version**: 26.1.2
-- **Mod Loader**: NeoForge 26.1.2.22-beta
+- **Minecraft Version**: 26.3
+- **Mod Loader**: NeoForge 26.3.0.119
 
 ---
 

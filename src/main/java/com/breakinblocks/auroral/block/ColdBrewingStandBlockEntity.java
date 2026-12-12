@@ -8,21 +8,29 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.crafting.BrewingInput;
+import net.minecraft.world.item.crafting.BrewingRecipe;
+import net.minecraft.world.item.crafting.PotionIngredient;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipePropertySet;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.event.EventHooks;
 
 public class ColdBrewingStandBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
 
@@ -34,6 +42,7 @@ public class ColdBrewingStandBlockEntity extends BaseContainerBlockEntity implem
     public static final int FUEL_PER_SNOWBALL = 10;
     public static final int BREW_TIME = 400;
 
+    private final RecipeManager.CachedCheck<BrewingInput, BrewingRecipe> recipes = RecipeManager.createCheck(RecipeType.BREWING);
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     private int brewTime;
     private int fuel;
@@ -127,7 +136,10 @@ public class ColdBrewingStandBlockEntity extends BaseContainerBlockEntity implem
         return stack.is(Items.SNOWBALL);
     }
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, ColdBrewingStandBlockEntity blockEntity) {
+    public static void serverTick(Level tickingLevel, BlockPos pos, BlockState state, ColdBrewingStandBlockEntity blockEntity) {
+        if (!(tickingLevel instanceof ServerLevel level)) {
+            return;
+        }
         ItemStack fuelStack = blockEntity.items.get(FUEL_SLOT);
 
         if (blockEntity.fuel <= 0 && isValidFuel(fuelStack)) {
@@ -136,8 +148,7 @@ public class ColdBrewingStandBlockEntity extends BaseContainerBlockEntity implem
             setChanged(level, pos, state);
         }
 
-        PotionBrewing potionBrewing = level.potionBrewing();
-        boolean canBrew = canBrew(potionBrewing, blockEntity.items);
+        boolean canBrew = blockEntity.canBrew(level);
         boolean isBrewing = blockEntity.brewTime > 0;
         ItemStack ingredientStack = blockEntity.items.get(INGREDIENT_SLOT);
 
@@ -146,7 +157,7 @@ public class ColdBrewingStandBlockEntity extends BaseContainerBlockEntity implem
             boolean brewingComplete = blockEntity.brewTime == 0;
 
             if (brewingComplete && canBrew) {
-                doBrew(level, pos, blockEntity.items, potionBrewing);
+                blockEntity.doBrew(level, pos);
             } else if (!canBrew || !ingredientStack.is(blockEntity.ingredient)) {
                 blockEntity.brewTime = 0;
             }
@@ -176,7 +187,7 @@ public class ColdBrewingStandBlockEntity extends BaseContainerBlockEntity implem
         }
     }
 
-    private static boolean canBrew(PotionBrewing brewing, NonNullList<ItemStack> items) {
+    private boolean canBrew(ServerLevel level) {
         ItemStack ingredient = items.get(INGREDIENT_SLOT);
         if (ingredient.isEmpty()) {
             return false;
@@ -184,7 +195,7 @@ public class ColdBrewingStandBlockEntity extends BaseContainerBlockEntity implem
 
         for (int i = 0; i < 3; i++) {
             ItemStack bottle = items.get(i);
-            if (!bottle.isEmpty() && brewing.hasMix(bottle, ingredient)) {
+            if (!bottle.isEmpty() && recipes.getRecipeFor(new BrewingInput(bottle, ingredient), level).isPresent()) {
                 return true;
             }
         }
@@ -192,29 +203,43 @@ public class ColdBrewingStandBlockEntity extends BaseContainerBlockEntity implem
         return false;
     }
 
-    private static void doBrew(Level level, BlockPos pos, NonNullList<ItemStack> items, PotionBrewing brewing) {
+    private void doBrew(ServerLevel level, BlockPos pos) {
+        if (EventHooks.onPotionAttemptBrew(items)) {
+            return;
+        }
         ItemStack ingredient = items.get(INGREDIENT_SLOT);
 
         for (int i = 0; i < 3; i++) {
             ItemStack bottle = items.get(i);
-            if (!bottle.isEmpty() && brewing.hasMix(bottle, ingredient)) {
-                items.set(i, brewing.mix(ingredient, bottle));
+            BrewingInput input = new BrewingInput(bottle, ingredient);
+            var recipe = recipes.getRecipeFor(input, level);
+            if (recipe.isPresent()) {
+                items.set(i, recipe.get().value().assemble(input));
             }
         }
 
+        EventHooks.onPotionBrewed(items);
+        ItemStackTemplate remainder = ingredient.getCraftingRemainder();
         ingredient.shrink(1);
+        if (remainder != null) {
+            if (ingredient.isEmpty()) {
+                items.set(INGREDIENT_SLOT, remainder.create());
+            } else {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder.create());
+            }
+        }
         level.levelEvent(1035, pos, 0);
     }
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == INGREDIENT_SLOT) {
-            PotionBrewing potionBrewing = this.level != null ? this.level.potionBrewing() : PotionBrewing.EMPTY;
-            return potionBrewing.isIngredient(stack);
+            return level != null && level.recipeAccess().propertySet(RecipePropertySet.BREWING_REAGENTS).test(stack);
         } else if (slot == FUEL_SLOT) {
             return isValidFuel(stack);
         } else {
-            return isValidBottle(stack) && this.getItem(slot).isEmpty();
+            return level != null && this.getItem(slot).isEmpty()
+                && (PotionIngredient.isPotionInput(stack, level.recipeAccess()) || stack.is(Items.GLASS_BOTTLE));
         }
     }
 
@@ -235,10 +260,5 @@ public class ColdBrewingStandBlockEntity extends BaseContainerBlockEntity implem
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
         return slot != INGREDIENT_SLOT || stack.is(Items.GLASS_BOTTLE);
-    }
-
-    private static boolean isValidBottle(ItemStack stack) {
-        return stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION)
-            || stack.is(Items.LINGERING_POTION) || stack.is(Items.GLASS_BOTTLE);
     }
 }

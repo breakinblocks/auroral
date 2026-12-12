@@ -18,8 +18,12 @@
       "trigger": "minecraft:started_riding",
       "conditions": {
         "player": {
-          "vehicle": {
-            "type": "auroral:auroral_nautilus"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "auroral:auroral_nautilus"
+            }
           }
         }
       }

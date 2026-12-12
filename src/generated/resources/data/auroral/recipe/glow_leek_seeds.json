@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "auroral:frozen_petals",
     "minecraft:wheat_seeds"

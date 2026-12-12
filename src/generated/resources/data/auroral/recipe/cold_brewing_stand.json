@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "F": "auroral:frozen_petals",
     "S": "auroral:shimmersteel_ingot"

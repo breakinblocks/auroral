@@ -1,14 +1,14 @@
 package com.breakinblocks.auroral.block;
 
-import com.mojang.serialization.MapCodec;
-import com.breakinblocks.auroral.registry.ModBlockEntities;
 import com.breakinblocks.auroral.recipe.BasinInfusionRecipe;
+import com.breakinblocks.auroral.registry.ModBlockEntities;
 import com.breakinblocks.auroral.registry.ModRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +40,6 @@ import java.util.Optional;
  * It collects Liquid Aura during Aurora events and allows infusion of materials.
  */
 public class GlacialBasinBlock extends BaseEntityBlock {
-    public static final MapCodec<GlacialBasinBlock> CODEC = simpleCodec(GlacialBasinBlock::new);
 
     // Aura level: 0 = empty, 1-3 = filled
     public static final int MAX_AURA_LEVEL = 3;
@@ -62,11 +61,6 @@ public class GlacialBasinBlock extends BaseEntityBlock {
     public GlacialBasinBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(AURA_LEVEL, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -121,7 +115,7 @@ public class GlacialBasinBlock extends BaseEntityBlock {
                 stack.shrink(1);
 
                 if (!player.getInventory().add(result)) {
-                    player.drop(result, false);
+                    player.drop(result, false, Prediction.SERVER_ONLY);
                 }
 
                 int newAuraLevel = auraLevel - recipe.auraCost();
@@ -143,7 +137,7 @@ public class GlacialBasinBlock extends BaseEntityBlock {
             if (player.isShiftKeyDown() && basin.hasOutput()) {
                 ItemStack pulled = basin.takeOutput();
                 if (!player.getInventory().add(pulled)) {
-                    player.drop(pulled, false);
+                    player.drop(pulled, false, Prediction.SERVER_ONLY);
                 }
                 level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, 1.5F);
                 return InteractionResult.SUCCESS;

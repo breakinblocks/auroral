@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:cold_brewing_stand"
+        "recipes": "auroral:cold_brewing_stand"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -22,12 +22,12 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-            .add(ModBlocks.GLACIAL_BASIN.get());
+            .add(ModBlocks.GLACIAL_BASIN.key());
 
         tag(BlockTags.NEEDS_STONE_TOOL)
-            .add(ModBlocks.GLACIAL_BASIN.get());
+            .add(ModBlocks.GLACIAL_BASIN.key());
 
         tag(BlockTags.REPLACEABLE)
-            .add(ModBlocks.SNOW_ANGEL.get());
+            .add(ModBlocks.SNOW_ANGEL.key());
     }
 }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:aurora_lantern"
+        "recipes": "auroral:aurora_lantern"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

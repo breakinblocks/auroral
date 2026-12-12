@@ -39,8 +39,8 @@ public class StarShotRenderer extends EntityRenderer<StarShotEntity, StarShotRen
     public void submit(StarShotRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState cameraState) {
         poseStack.pushPose();
 
-        poseStack.mulPose(cameraState.orientation);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.rotate(cameraState.orientation);
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
 
         float pulse = 1.0f + 0.1f * (float) Math.sin(state.ageInTicks * 0.3);
         poseStack.scale(SIZE * pulse, SIZE * pulse, SIZE * pulse);

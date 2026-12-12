@@ -17,7 +17,7 @@ public class ItemEventHandler {
         int maxStackSize = AuroralConfig.STARTUP.snowballMaxStackSize.get();
 
         if (maxStackSize != 16) {
-            event.modify(Items.SNOWBALL, builder -> {
+            event.modify(Items.SNOWBALL, (builder, context, item) -> {
                 builder.set(DataComponents.MAX_STACK_SIZE, maxStackSize);
             });
             Auroral.LOGGER.debug("Modified snowball max stack size to {}", maxStackSize);

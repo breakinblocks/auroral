@@ -18,7 +18,6 @@ import com.breakinblocks.auroral.registry.ModSounds;
 import com.breakinblocks.auroral.events.EntityEventHandler;
 import com.breakinblocks.auroral.events.ItemEventHandler;
 import com.breakinblocks.auroral.integration.guideme.AuroralGuide;
-import com.breakinblocks.auroral.integration.jade.JadeCompat;
 import com.breakinblocks.auroral.net.AuroralNetworking;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -66,13 +65,9 @@ public class Auroral {
         // Register block entity capabilities
         ModCapabilities.register(eventBus);
 
-        if (ModList.get().isLoaded("jade")) {
-            JadeCompat.register(eventBus);
-        }
-
         // Register configs
         container.registerConfig(ModConfig.Type.STARTUP, AuroralConfig.startupSpec);
-        container.registerConfig(ModConfig.Type.SERVER, AuroralConfig.serverSpec);
+        container.registerConfig(ModConfig.Type.SYNCED, AuroralConfig.serverSpec, "auroral-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, AuroralConfig.clientSpec);
 
         // Client-specific setup

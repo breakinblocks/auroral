@@ -2,7 +2,6 @@ package com.breakinblocks.auroral.client;
 
 import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.client.footprint.SnowFootprintManager;
-import com.breakinblocks.auroral.client.footprint.SnowFootprintRenderer;
 import com.breakinblocks.auroral.client.gui.ColdBrewingStandScreen;
 import com.breakinblocks.auroral.client.model.AuroralNautilusArmorModel;
 import com.breakinblocks.auroral.client.model.AuroralNautilusModel;
@@ -99,7 +98,6 @@ public class AuroralClient {
         ClientAuroraState.reset();
         SnowFootprintManager.clear();
         AuroraMusicHandler.forceStop();
-        SnowFootprintRenderer.dispose();
-        AuroraSkyRenderer.dispose();
+        AuroraSkyRenderer.reset();
     }
 }

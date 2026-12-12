@@ -1,6 +1,6 @@
 package com.breakinblocks.auroral.item;
 
-import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.Item;
 
 /**
  * Shimmersteel Shovel with inherent Silk Touch effect.
@@ -11,13 +11,11 @@ import net.minecraft.world.item.ShovelItem;
  *
  * The silk touch behavior is implemented via event handler in
  * {@link com.breakinblocks.auroral.events.ShimmersteelEventHandler}.
- *
- * Extends ShovelItem so vanilla shovel behaviors (path creation, campfire dousing) still apply.
  */
-public class ShimmersteelShovelItem extends ShovelItem {
+public class ShimmersteelShovelItem extends Item {
 
     public ShimmersteelShovelItem(Properties properties) {
-        super(ModToolTiers.SHIMMERSTEEL, 1.5f, -3.0f, properties);
+        super(properties.shovel(ModToolTiers.SHIMMERSTEEL, 1.5f, -3.0f));
     }
 
     /**

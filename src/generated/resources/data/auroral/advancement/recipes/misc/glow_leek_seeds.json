@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:glow_leek_seeds"
+        "recipes": "auroral:glow_leek_seeds"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -2,38 +2,23 @@ package com.breakinblocks.auroral.client.footprint;
 
 import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.config.AuroralConfig;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
 
 @EventBusSubscriber(modid = Auroral.MOD_ID, value = Dist.CLIENT)
 public class SnowFootprintRenderer {
@@ -44,211 +29,53 @@ public class SnowFootprintRenderer {
     private static final double MAX_RENDER_DISTANCE_SQ = 48.0 * 48.0;
     private static final int MAX_VISIBLE_FOOTPRINTS = 256;
 
-    private static final float[] footprintData = new float[MAX_VISIBLE_FOOTPRINTS * 7];
+    private static final ContextKey<List<FootprintState>> VISIBLE = new ContextKey<>(Auroral.id("footprints"));
 
-    @Nullable
-    private static GpuBuffer cachedVertexBuffer;
-    private static int cachedVertexBufferSize;
-
-    @Nullable
-    private static RenderPipeline footprintPipeline;
-
-    private static RenderPipeline getFootprintPipeline() {
-        if (footprintPipeline == null) {
-            footprintPipeline = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-                    .withLocation("auroral/pipeline/footprint")
-                    .withVertexShader("core/position_tex_color")
-                    .withFragmentShader("core/position_tex_color")
-                    .withSampler("Sampler0")
-                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-                    .withCull(false)
-                    .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN, false))
-                    .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-                    .build();
-        }
-        return footprintPipeline;
-    }
+    private record FootprintState(Vec3 position, float rotation, float opacity, boolean left) {}
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent.AfterTranslucentParticles event) {
+    public static void extractFootprints(ExtractLevelRenderStateEvent event) {
+        LevelRenderState state = event.getRenderState();
         if (!AuroralConfig.CLIENT.showFootprints.get()) {
             return;
         }
-
-        List<SnowFootprint> footprints = SnowFootprintManager.getFootprints();
-        if (footprints.isEmpty()) {
-            return;
-        }
-
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
-            return;
-        }
-
-        LevelRenderState levelState = event.getLevelRenderState();
-        Vec3 camPos = levelState.cameraRenderState.pos;
-        long gameTime = levelState.gameTime;
-
-        int visibleCount = collectVisibleFootprints(footprints, camPos, gameTime);
-
-        if (visibleCount == 0) {
-            return;
-        }
-
-        renderFootprints(camPos, visibleCount);
-    }
-
-    private static int collectVisibleFootprints(List<SnowFootprint> footprints, Vec3 camPos, long gameTime) {
-        int visibleCount = 0;
-
-        for (SnowFootprint footprint : footprints) {
-            if (visibleCount >= MAX_VISIBLE_FOOTPRINTS) break;
-
-            double dx = camPos.x - footprint.position.x;
-            double dy = camPos.y - footprint.position.y;
-            double dz = camPos.z - footprint.position.z;
-            double distSq = dx * dx + dy * dy + dz * dz;
-
-            if (distSq > MAX_RENDER_DISTANCE_SQ) {
+        Vec3 camera = state.cameraRenderState.pos;
+        List<FootprintState> visible = new ArrayList<>();
+        for (SnowFootprint footprint : SnowFootprintManager.getFootprints()) {
+            Vec3 offset = footprint.position.subtract(camera);
+            double distance = offset.lengthSqr();
+            if (distance > MAX_RENDER_DISTANCE_SQ) {
                 continue;
             }
-
-            float opacity = footprint.getOpacity(gameTime);
-            if (opacity <= 0.01f) {
+            float opacity = footprint.getOpacity(state.gameTime) * (1.0f - (float) (distance / MAX_RENDER_DISTANCE_SQ));
+            if (opacity < 0.02f) {
                 continue;
             }
-
-            float distanceFade = 1.0f - (float) (distSq / MAX_RENDER_DISTANCE_SQ);
-            float finalOpacity = opacity * distanceFade;
-            if (finalOpacity < 0.02f) {
-                continue;
-            }
-
-            int idx = visibleCount * 7;
-            footprintData[idx] = (float) footprint.position.x;
-            footprintData[idx + 1] = (float) footprint.position.y;
-            footprintData[idx + 2] = (float) footprint.position.z;
-            footprintData[idx + 3] = footprint.rotation;
-            footprintData[idx + 4] = finalOpacity;
-            footprintData[idx + 5] = footprint.isLeftFoot ? 1.0f : 0.0f;
-            footprintData[idx + 6] = distanceFade;
-            visibleCount++;
-        }
-
-        return visibleCount;
-    }
-
-    private static void renderFootprints(Vec3 camPos, int count) {
-        int vertexSize = DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize();
-        int bufferSize = count * 4 * vertexSize;
-
-        MeshData meshData = null;
-        try (ByteBufferBuilder byteBuffer = ByteBufferBuilder.exactlySized(bufferSize)) {
-            BufferBuilder builder = new BufferBuilder(byteBuffer, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-
-            for (int i = 0; i < count; i++) {
-                int idx = i * 7;
-                float x = footprintData[idx] - (float) camPos.x;
-                float y = footprintData[idx + 1] - (float) camPos.y;
-                float z = footprintData[idx + 2] - (float) camPos.z;
-                float rotation = footprintData[idx + 3];
-                float opacity = footprintData[idx + 4];
-                boolean isLeft = footprintData[idx + 5] > 0.5f;
-
-                float yOffset = getFootprintYOffset(y);
-
-                addFootprintQuad(builder, x, yOffset, z, rotation, opacity, isLeft);
-            }
-
-            meshData = builder.build();
-            if (meshData == null) {
-                return;
-            }
-
-            GpuBuffer vertexBuffer = getOrCreateVertexBuffer(bufferSize, meshData);
-            if (vertexBuffer == null) {
-                meshData.close();
-                return;
-            }
-
-            Minecraft mc = Minecraft.getInstance();
-            var renderTarget = mc.getMainRenderTarget();
-            if (renderTarget == null) {
-                meshData.close();
-                return;
-            }
-
-            var colorView = renderTarget.getColorTextureView();
-            var depthView = renderTarget.getDepthTextureView();
-            if (colorView == null) {
-                meshData.close();
-                return;
-            }
-
-            AbstractTexture texture = mc.getTextureManager().getTexture(FOOTPRINT_TEXTURE);
-            if (texture == null) {
-                meshData.close();
-                return;
-            }
-
-            RenderSystem.AutoStorageIndexBuffer quadIndices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-            GpuBuffer indexBuffer = quadIndices.getBuffer(count * 6);
-
-            GpuBufferSlice transformSlice = RenderSystem.getDynamicUniforms().writeTransform(
-                    RenderSystem.getModelViewMatrix(),
-                    new Vector4f(1.0f, 1.0f, 1.0f, 1.0f),
-                    new Vector3f(0, 0, 0),
-                    new Matrix4f()
-            );
-
-            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
-                    .createRenderPass(
-                            () -> "Footprints",
-                            colorView,
-                            OptionalInt.empty(),
-                            depthView,
-                            OptionalDouble.empty()
-                    )) {
-                renderPass.setPipeline(getFootprintPipeline());
-                RenderSystem.bindDefaultUniforms(renderPass);
-                renderPass.setUniform("DynamicTransforms", transformSlice);
-                renderPass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-                renderPass.setVertexBuffer(0, vertexBuffer);
-                renderPass.setIndexBuffer(indexBuffer, quadIndices.type());
-                renderPass.drawIndexed(0, 0, count * 6, 1);
-            }
-        } finally {
-            if (meshData != null) {
-                meshData.close();
+            visible.add(new FootprintState(offset, footprint.rotation, opacity, footprint.isLeftFoot));
+            if (visible.size() == MAX_VISIBLE_FOOTPRINTS) {
+                break;
             }
         }
+        state.setRenderData(VISIBLE, visible);
     }
 
-    @Nullable
-    private static GpuBuffer getOrCreateVertexBuffer(int requiredSize, MeshData meshData) {
-        try {
-            if (cachedVertexBuffer != null) {
-                cachedVertexBuffer.close();
-            }
-            cachedVertexBuffer = RenderSystem.getDevice().createBuffer(
-                    () -> "Footprint vertex buffer",
-                    GpuBuffer.USAGE_VERTEX,
-                    meshData.vertexBuffer()
-            );
-            cachedVertexBufferSize = requiredSize;
-            return cachedVertexBuffer;
-        } catch (Exception e) {
-            Auroral.LOGGER.warn("Failed to create footprint vertex buffer", e);
-            return null;
+    @SubscribeEvent
+    public static void submitFootprints(SubmitCustomGeometryEvent event) {
+        var visible = event.getLevelRenderState().getRenderData(VISIBLE);
+        if (visible == null || visible.isEmpty()) {
+            return;
         }
+        event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), RenderTypes.entityShadow(FOOTPRINT_TEXTURE),
+                (pose, buffer) -> {
+                    for (FootprintState footprint : visible) {
+                        Vec3 pos = footprint.position();
+                        addFootprintQuad(pose, buffer, (float) pos.x, (float) pos.y + 0.005f, (float) pos.z,
+                                footprint.rotation(), footprint.opacity(), footprint.left());
+                    }
+                });
     }
 
-    private static float getFootprintYOffset(float baseY) {
-        // Small offset above surface to prevent z-fighting
-        return baseY + 0.005f;
-    }
-
-    private static void addFootprintQuad(BufferBuilder builder, float x, float y, float z,
+    private static void addFootprintQuad(PoseStack.Pose pose, VertexConsumer builder, float x, float y, float z,
                                          float rotation, float opacity, boolean isLeft) {
         float cos = (float) Math.cos(rotation);
         float sin = (float) Math.sin(rotation);
@@ -278,29 +105,26 @@ public class SnowFootprintRenderer {
         int b = 70;
         int alpha = clamp((int) (opacity * 180), 0, 255);
 
-        builder.addVertex(x + c0x, y, z + c0z)
+        builder.addVertex(pose, x + c0x, y, z + c0z)
                 .setUv(u0, 0.0f)
-                .setColor(r, g, b, alpha);
-        builder.addVertex(x + c1x, y, z + c1z)
+                .setColor(r, g, b, alpha)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        builder.addVertex(pose, x + c1x, y, z + c1z)
                 .setUv(u1, 0.0f)
-                .setColor(r, g, b, alpha);
-        builder.addVertex(x + c2x, y, z + c2z)
+                .setColor(r, g, b, alpha)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        builder.addVertex(pose, x + c2x, y, z + c2z)
                 .setUv(u1, 1.0f)
-                .setColor(r, g, b, alpha);
-        builder.addVertex(x + c3x, y, z + c3z)
+                .setColor(r, g, b, alpha)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+        builder.addVertex(pose, x + c3x, y, z + c3z)
                 .setUv(u0, 1.0f)
-                .setColor(r, g, b, alpha);
+                .setColor(r, g, b, alpha)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
     }
 
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
     }
 
-    public static void dispose() {
-        if (cachedVertexBuffer != null) {
-            cachedVertexBuffer.close();
-            cachedVertexBuffer = null;
-            cachedVertexBufferSize = 0;
-        }
-    }
 }

@@ -2,6 +2,7 @@ package com.breakinblocks.auroral.registry;
 
 import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.block.*;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -54,7 +55,7 @@ public class ModBlocks {
             .noCollision()
             .instabreak()
             .sound(SoundType.CROP)
-            .pushReaction(PushReaction.DESTROY)
+            .pushReaction(PushReaction.POPPED)
         ));
 
     public static final DeferredBlock<AuroraBloomBlock> AURORA_BLOOM = BLOCKS.registerBlock("aurora_bloom",
@@ -63,7 +64,7 @@ public class ModBlocks {
             .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
-            .pushReaction(PushReaction.DESTROY)
+            .pushReaction(PushReaction.POPPED)
             .randomTicks()
         ));
 
@@ -73,7 +74,7 @@ public class ModBlocks {
             .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
-            .pushReaction(PushReaction.DESTROY)
+            .pushReaction(PushReaction.POPPED)
             .randomTicks()
         ));
 
@@ -83,12 +84,12 @@ public class ModBlocks {
             .noCollision()
             .instabreak()
             .sound(SoundType.GRASS)
-            .pushReaction(PushReaction.DESTROY)
+            .pushReaction(PushReaction.POPPED)
             .lightLevel(state -> 8)
         ));
 
     public static final DeferredBlock<FlowerPotBlock> POTTED_AURORA_BLOOM_DECORATIVE = BLOCKS.registerBlock("potted_aurora_bloom_decorative",
-        props -> new FlowerPotBlock(null, AURORA_BLOOM_DECORATIVE, props
+        props -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, AURORA_BLOOM_DECORATIVE, props
             .instabreak()
             .noOcclusion()
             .lightLevel(state -> 8)
@@ -109,7 +110,7 @@ public class ModBlocks {
             .noCollision()
             .instabreak()
             .sound(SoundType.SNOW)
-            .pushReaction(PushReaction.DESTROY)
+            .pushReaction(PushReaction.POPPED)
         ));
 
     public static final DeferredBlock<ShimmerSoilBlock> SHIMMER_SOIL = BLOCKS.registerBlock("shimmer_soil",

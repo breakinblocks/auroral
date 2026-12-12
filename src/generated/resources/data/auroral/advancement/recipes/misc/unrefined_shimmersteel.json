@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:unrefined_shimmersteel"
+        "recipes": "auroral:unrefined_shimmersteel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

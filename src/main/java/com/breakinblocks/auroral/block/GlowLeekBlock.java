@@ -2,7 +2,6 @@ package com.breakinblocks.auroral.block;
 
 import com.breakinblocks.auroral.registry.ModBlocks;
 import com.breakinblocks.auroral.registry.ModItems;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -25,8 +24,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class GlowLeekBlock extends CropBlock {
 
-    public static final MapCodec<GlowLeekBlock> CODEC = simpleCodec(GlowLeekBlock::new);
-
     public static final int MAX_AGE = 3;
     public static final IntegerProperty AGE = IntegerProperty.create("age", 0, MAX_AGE);
 
@@ -39,11 +36,6 @@ public class GlowLeekBlock extends CropBlock {
 
     public GlowLeekBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public MapCodec<? extends CropBlock> codec() {
-        return CODEC;
     }
 
     @Override

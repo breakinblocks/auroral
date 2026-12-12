@@ -1,10 +1,12 @@
 package com.breakinblocks.auroral.inventory;
 
+import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.world.item.crafting.PotionIngredient;
+import net.minecraft.world.item.crafting.RecipePropertySet;
 import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.block.ColdBrewingStandBlockEntity;
 import com.breakinblocks.auroral.registry.ModMenuTypes;
-import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.core.Holder;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,10 +21,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.crafting.RecipeAccess;
 import net.minecraft.world.item.alchemy.PotionContents;
 
-import java.util.Optional;
 
 /**
  * Custom menu for Cold Brewing Stand that uses Snowballs as fuel.
@@ -71,15 +72,15 @@ public class ColdBrewingStandMenu extends AbstractContainerMenu {
         this.brewingStand = container;
         this.brewingStandData = data;
 
-        PotionBrewing potionBrewing = playerInventory.player.level().potionBrewing();
+        RecipeAccess recipeAccess = playerInventory.player.level().recipeAccess();
 
         // Add potion bottle slots (0, 1, 2)
-        this.addSlot(new PotionSlot(potionBrewing, container, 0, 56, 51));
-        this.addSlot(new PotionSlot(potionBrewing, container, 1, 79, 58));
-        this.addSlot(new PotionSlot(potionBrewing, container, 2, 102, 51));
+        this.addSlot(new PotionSlot(recipeAccess, container, 0, 56, 51));
+        this.addSlot(new PotionSlot(recipeAccess, container, 1, 79, 58));
+        this.addSlot(new PotionSlot(recipeAccess, container, 2, 102, 51));
 
         // Add ingredient slot (3)
-        this.ingredientSlot = this.addSlot(new IngredientsSlot(potionBrewing, container, 3, 79, 17));
+        this.ingredientSlot = this.addSlot(new IngredientsSlot(recipeAccess, container, 3, 79, 17));
 
         // Add fuel slot (4) - uses snowball icon
         this.addSlot(new SnowballFuelSlot(container, 4, 17, 17));
@@ -117,7 +118,7 @@ public class ColdBrewingStandMenu extends AbstractContainerMenu {
                     if (!this.moveItemStackTo(stackInSlot, 3, 4, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (PotionSlot.mayPlaceItem(player.level().potionBrewing(), stackInSlot)) {
+                } else if (PotionSlot.mayPlaceItem(player.level().recipeAccess(), stackInSlot)) {
                     if (!this.moveItemStackTo(stackInSlot, 0, 3, false)) {
                         return ItemStack.EMPTY;
                     }
@@ -194,16 +195,16 @@ public class ColdBrewingStandMenu extends AbstractContainerMenu {
      * Ingredient slot - accepts potion ingredients.
      */
     static class IngredientsSlot extends Slot {
-        private final PotionBrewing potionBrewing;
+        private final RecipeAccess recipeAccess;
 
-        public IngredientsSlot(PotionBrewing potionBrewing, Container container, int slot, int x, int y) {
+        public IngredientsSlot(RecipeAccess recipeAccess, Container container, int slot, int x, int y) {
             super(container, slot, x, y);
-            this.potionBrewing = potionBrewing;
+            this.recipeAccess = recipeAccess;
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return this.potionBrewing.isIngredient(stack);
+            return this.recipeAccess.propertySet(RecipePropertySet.BREWING_REAGENTS).test(stack);
         }
     }
 
@@ -211,16 +212,16 @@ public class ColdBrewingStandMenu extends AbstractContainerMenu {
      * Potion slot - accepts bottles and potions.
      */
     static class PotionSlot extends Slot {
-        private final PotionBrewing potionBrewing;
+        private final RecipeAccess recipeAccess;
 
-        public PotionSlot(PotionBrewing potionBrewing, Container container, int slot, int x, int y) {
+        public PotionSlot(RecipeAccess recipeAccess, Container container, int slot, int x, int y) {
             super(container, slot, x, y);
-            this.potionBrewing = potionBrewing;
+            this.recipeAccess = recipeAccess;
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return mayPlaceItem(this.potionBrewing, stack);
+            return mayPlaceItem(this.recipeAccess, stack);
         }
 
         @Override
@@ -230,16 +231,16 @@ public class ColdBrewingStandMenu extends AbstractContainerMenu {
 
         @Override
         public void onTake(Player player, ItemStack stack) {
-            Optional<Holder<Potion>> optional = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
-            if (optional.isPresent() && player instanceof ServerPlayer serverPlayer) {
-                net.neoforged.neoforge.event.EventHooks.onPlayerBrewedPotion(player, stack);
-                CriteriaTriggers.BREWED_POTION.trigger(serverPlayer, optional.get());
+            PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+            if (contents != null && player instanceof ServerPlayer serverPlayer) {
+                EventHooks.onPlayerBrewedPotion(player, stack);
+                CriteriaTriggers.BREWED_POTION.trigger(serverPlayer, contents);
             }
             super.onTake(player, stack);
         }
 
-        public static boolean mayPlaceItem(PotionBrewing potionBrewing, ItemStack stack) {
-            return potionBrewing.isInput(stack) || stack.is(Items.GLASS_BOTTLE);
+        public static boolean mayPlaceItem(RecipeAccess recipeAccess, ItemStack stack) {
+            return PotionIngredient.isPotionInput(stack, recipeAccess) || stack.is(Items.GLASS_BOTTLE);
         }
 
         @Override

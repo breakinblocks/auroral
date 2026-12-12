@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:sugared_roasted_snowball"
+        "recipes": "auroral:sugared_roasted_snowball"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

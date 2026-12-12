@@ -2,9 +2,9 @@
   "sources": [
     {
       "type": "minecraft:paletted_permutations",
-      "palette_key": "minecraft:trims/color_palettes/trim_palette",
+      "palette_key": "minecraft:trim_base",
       "permutations": {
-        "shimmersteel": "minecraft:trims/color_palettes/shimmersteel"
+        "shimmersteel": "auroral:trim/shimmersteel"
       },
       "textures": [
         "minecraft:trims/items/helmet_trim",

@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "auroral:aurora_shard",
     "L": "#minecraft:logs_that_burn",

@@ -43,6 +43,6 @@ public class ShimmerweaveVisorLayer<S extends HumanoidRenderState, M extends Hum
 
         collector.order(1).submitModel(
             this.visorModel, state, poseStack, VISOR_RENDER_TYPE,
-            packedLight, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
+            packedLight, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
     }
 }

@@ -1,6 +1,5 @@
 package com.breakinblocks.auroral.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,18 +16,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class AuroraBloomDecorativeBlock extends BushBlock {
 
-    public static final MapCodec<AuroraBloomDecorativeBlock> CODEC = simpleCodec(AuroraBloomDecorativeBlock::new);
-
     private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 14.0, 14.0);
 
     public AuroraBloomDecorativeBlock(Properties properties) {
         super(properties);
-    }
-
-    @SuppressWarnings("unchecked")
-    @Override
-    public MapCodec<BushBlock> codec() {
-        return (MapCodec<BushBlock>) (MapCodec<?>) CODEC;
     }
 
     @Override

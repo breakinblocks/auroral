@@ -221,6 +221,7 @@ public class ModLanguageProvider extends LanguageProvider {
         // Sound subtitles
         add("subtitles.auroral.aurora_ambient", "Aurora hums");
         add("subtitles.auroral.aurora_start", "Aurora begins");
+        add("subtitles.auroral.aurora_music", "Aurora music plays");
         add("subtitles.auroral.aurora_end", "Aurora fades");
         add("subtitles.auroral.basin_infuse", "Basin infuses");
         add("subtitles.auroral.basin_fill", "Basin fills with aura");

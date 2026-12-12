@@ -53,7 +53,7 @@ public class ShimmersteelHoeItem extends Item {
                     level.setBlock(belowPos, shimmerSoil, 11);
                     level.gameEvent(GameEvent.BLOCK_CHANGE, belowPos, GameEvent.Context.of(player, shimmerSoil));
                 }
-                level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(player, pos, SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 damageItem(context, player);
                 return InteractionResult.SUCCESS;
             }
@@ -65,7 +65,7 @@ public class ShimmersteelHoeItem extends Item {
                     level.setBlock(pos, shimmerSoil, 11);
                     level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, shimmerSoil));
                 }
-                level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(player, pos, SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 damageItem(context, player);
                 return InteractionResult.SUCCESS;
             }
@@ -79,7 +79,7 @@ public class ShimmersteelHoeItem extends Item {
                 level.setBlock(pos, shimmerSoil, 11);
                 level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, shimmerSoil));
             }
-            level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(player, pos, SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
             damageItem(context, player);
             return InteractionResult.SUCCESS;
         }
@@ -90,7 +90,7 @@ public class ShimmersteelHoeItem extends Item {
                     level.setBlock(pos, shimmerSoil, 11);
                     level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, shimmerSoil));
                 }
-                level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(player, pos, SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 damageItem(context, player);
                 return InteractionResult.SUCCESS;
             }

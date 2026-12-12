@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:shimmerweave_goggles_smithing"
+        "recipes": "auroral:shimmerweave_goggles_smithing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

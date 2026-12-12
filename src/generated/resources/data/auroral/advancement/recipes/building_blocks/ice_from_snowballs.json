@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:ice_from_snowballs"
+        "recipes": "auroral:ice_from_snowballs"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.150'
     id 'me.modmuss50.mod-publish-plugin' version '1.1.0'
 }
 
@@ -48,7 +48,10 @@ neoForge {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache/**'
+}
 
 tasks.named('jar', Jar) {
     from('LICENSE.md')
@@ -61,6 +64,7 @@ repositories {
         url = "https://maven.blamejared.com/"
         content {
             includeGroup "mezz.jei"
+            includeGroup "net.mezzdev.config"
         }
     }
 
@@ -71,23 +75,15 @@ repositories {
             includeGroup "maven.modrinth"
         }
     }
-
-    maven {
-        name = "CurseMaven"
-        url = "https://cursemaven.com"
-        content {
-            includeGroup "curse.maven"
-        }
-    }
 }
 
 dependencies {
     // JEI - Just Enough Items
-    compileOnly("mezz.jei:jei-26.1.2-neoforge-api:29.5.0.26")
-    runtimeOnly("mezz.jei:jei-26.1.2-neoforge:29.5.0.26")
+    compileOnly("mezz.jei:jei-26.3-neoforge-api:31.25.0.136")
+    runtimeOnly("mezz.jei:jei-26.3-neoforge:31.25.0.136")
 
     // Jade - Block info tooltips
-    implementation("curse.maven:jade-324717:7938398")
+    implementation("maven.modrinth:jade:26.3.5+neoforge")
 
     // GuideME - In-game guidebook (optional)
     implementation("org.appliedenergistics:guideme:${guideme_version}")
@@ -97,8 +93,6 @@ tasks.withType(ProcessResources).configureEach {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     var replaceProperties = [
             minecraft_version      : minecraft_version,
-            neoforge_loader_version: neoforge_loader_version,
-            neoforge_full_version  : neoforge_full_version,
             version                : version,
             neo_version_range      : neo_version_range,
             mod_id                 : mod_id,

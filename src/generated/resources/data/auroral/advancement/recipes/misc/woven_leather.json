@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:woven_leather"
+        "recipes": "auroral:woven_leather"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

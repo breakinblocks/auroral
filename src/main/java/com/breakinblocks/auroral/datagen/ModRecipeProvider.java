@@ -1,16 +1,15 @@
 package com.breakinblocks.auroral.datagen;
 
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
 import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.block.GlacialBasinBlock;
 import com.breakinblocks.auroral.recipe.BasinInfusionRecipe;
 import com.breakinblocks.auroral.registry.ModBlocks;
 import com.breakinblocks.auroral.registry.ModItems;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
@@ -25,18 +24,13 @@ import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Data generator for crafting recipes.
- * NeoForge 21.11 uses the Runner pattern for RecipeProvider.
  */
 public class ModRecipeProvider extends RecipeProvider {
-    private final HolderGetter<Item> items;
-
-    protected ModRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
-        this.items = registries.lookupOrThrow(Registries.ITEM);
+    protected ModRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+        super(recipes, advancements, Auroral.MOD_ID);
     }
 
     @Override
@@ -326,25 +320,5 @@ public class ModRecipeProvider extends RecipeProvider {
     private void basinInfusion(String name, Ingredient ingredient, Item result, int auraCost) {
         this.output.accept(ResourceKey.create(Registries.RECIPE, Auroral.id("basin_infusion/" + name)),
             new BasinInfusionRecipe(ingredient, new ItemStackTemplate(result), auraCost), null);
-    }
-
-    /**
-     * Runner class for registering with GatherDataEvent.
-     */
-    public static class Runner extends RecipeProvider.Runner {
-
-        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-            super(output, registries);
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new ModRecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "Auroral Recipes";
-        }
     }
 }

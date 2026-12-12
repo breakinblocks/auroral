@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:frosted_cookies"
+        "recipes": "auroral:frosted_cookies"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

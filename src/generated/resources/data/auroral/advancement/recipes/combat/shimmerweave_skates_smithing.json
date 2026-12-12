@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:shimmerweave_skates_smithing"
+        "recipes": "auroral:shimmerweave_skates_smithing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

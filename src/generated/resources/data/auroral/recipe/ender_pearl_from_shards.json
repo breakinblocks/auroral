@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     "auroral:aurora_ender_shard",
     "auroral:aurora_ender_shard"

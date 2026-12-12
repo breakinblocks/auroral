@@ -1,6 +1,5 @@
 package com.breakinblocks.auroral.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -29,18 +28,11 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ShimmeringIceBlock extends HalfTransparentBlock {
 
-    public static final MapCodec<ShimmeringIceBlock> CODEC = simpleCodec(ShimmeringIceBlock::new);
-
     // Tickets keyed by ice position so each placement's hydration area can be cleanly invalidated on removal.
     private static final Map<ResourceKey<Level>, Map<BlockPos, AABBTicket>> TICKETS = new ConcurrentHashMap<>();
 
     public ShimmeringIceBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends HalfTransparentBlock> codec() {
-        return CODEC;
     }
 
     @Override

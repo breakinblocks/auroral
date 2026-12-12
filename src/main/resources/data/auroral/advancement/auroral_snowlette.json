@@ -18,7 +18,11 @@
       "trigger": "minecraft:tame_animal",
       "conditions": {
         "entity": {
-          "type": "auroral:auroral_snowlette"
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "auroral:auroral_snowlette"
+          }
         }
       }
     }

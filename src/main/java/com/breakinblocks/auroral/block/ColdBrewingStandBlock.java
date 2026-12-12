@@ -1,7 +1,6 @@
 package com.breakinblocks.auroral.block;
 
 import com.breakinblocks.auroral.registry.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,8 +35,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public class ColdBrewingStandBlock extends BaseEntityBlock {
 
-    public static final MapCodec<ColdBrewingStandBlock> CODEC = simpleCodec(ColdBrewingStandBlock::new);
-
     public static final BooleanProperty[] HAS_BOTTLE = new BooleanProperty[]{
         BlockStateProperties.HAS_BOTTLE_0,
         BlockStateProperties.HAS_BOTTLE_1,
@@ -55,11 +52,6 @@ public class ColdBrewingStandBlock extends BaseEntityBlock {
             .setValue(HAS_BOTTLE[0], false)
             .setValue(HAS_BOTTLE[1], false)
             .setValue(HAS_BOTTLE[2], false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

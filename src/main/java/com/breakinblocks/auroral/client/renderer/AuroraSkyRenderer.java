@@ -5,35 +5,37 @@ import com.breakinblocks.auroral.client.ClientAuroraState;
 import com.breakinblocks.auroral.config.AuroralConfig;
 import com.breakinblocks.auroral.util.AuroraHelper;
 import com.breakinblocks.auroral.util.BiomeHelper;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.util.context.ContextKey;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
 
+import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 
 /**
  * Custom sky renderer that adds aurora borealis ribbons to the sky.
@@ -60,45 +62,39 @@ public class AuroraSkyRenderer {
 
     private static final int[] tempColor = new int[4];
 
-    @Nullable
-    private static GpuBuffer cachedVertexBuffer;
-    private static int cachedVertexBufferSize;
+    private static final ContextKey<Float> INTENSITY = new ContextKey<>(Auroral.id("aurora_intensity"));
     private static float smoothedIntensity = 0.0f;
     private static final float INTENSITY_LERP_SPEED = 0.05f;
 
-    @Nullable
-    private static RenderPipeline auroraPipeline;
+    private static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withLocation(Auroral.id("pipeline/aurora"))
+            .withVertexShader("core/position_color")
+            .withFragmentShader("core/position_color")
+            .withColorTargetState(new ColorTargetState(new BlendFunction(
+                    BlendFactor.SRC_ALPHA, BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ZERO)))
+            .withCull(false)
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_STRIP)
+            .build();
 
-    private static RenderPipeline getAuroraPipeline() {
-        if (auroraPipeline == null) {
-            auroraPipeline = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-                    .withLocation("auroral/pipeline/aurora")
-                    .withVertexShader("core/position_color")
-                    .withFragmentShader("core/position_color")
-                    .withColorTargetState(new ColorTargetState(new BlendFunction(
-                            com.mojang.blaze3d.platform.SourceFactor.SRC_ALPHA,
-                            com.mojang.blaze3d.platform.DestFactor.ONE,
-                            com.mojang.blaze3d.platform.SourceFactor.ONE,
-                            com.mojang.blaze3d.platform.DestFactor.ZERO
-                    )))
-                    .withCull(false)
-                    .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
-                    .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_STRIP)
-                    .build();
-        }
-        return auroraPipeline;
+    @SubscribeEvent
+    public static void registerPipeline(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(PIPELINE);
     }
 
     @SubscribeEvent
-    public static void onRenderLevelStage(RenderLevelStageEvent.AfterSky event) {
+    public static void extractIntensity(ExtractLevelRenderStateEvent event) {
         if (!AuroralConfig.CLIENT.showAuroraEffect.get()) {
             smoothedIntensity = 0.0f;
             return;
         }
 
         Minecraft mc = Minecraft.getInstance();
-        ClientLevel level = mc.level;
-        if (level == null || mc.player == null) {
+        ClientLevel level = event.getLevel();
+        if (mc.player == null) {
             smoothedIntensity = 0.0f;
             return;
         }
@@ -123,15 +119,16 @@ public class AuroraSkyRenderer {
             smoothedIntensity = Math.max(targetIntensity, smoothedIntensity - INTENSITY_LERP_SPEED);
         }
 
-        if (smoothedIntensity <= 0.01f) {
-            return;
-        }
-
-        LevelRenderState levelRenderState = event.getLevelRenderState();
-        renderAurora(levelRenderState, smoothedIntensity);
+        event.getRenderState().setRenderData(INTENSITY, smoothedIntensity);
     }
 
-    private static void renderAurora(LevelRenderState levelRenderState, float intensity) {
+    @SubscribeEvent
+    public static void renderAurora(RenderLevelStageEvent.AfterSky event) {
+        LevelRenderState levelRenderState = event.getLevelRenderState();
+        float intensity = levelRenderState.getRenderDataOrDefault(INTENSITY, 0.0f);
+        if (intensity <= 0.01f) {
+            return;
+        }
         long gameTime = levelRenderState.gameTime;
         // Using a modulo here to attempt to prevent float precision loss over time
         float time = (gameTime % (long) TIME_CYCLE) * 0.05f;
@@ -142,9 +139,8 @@ public class AuroraSkyRenderer {
         int vertexSize = DefaultVertexFormat.POSITION_COLOR.getVertexSize();
         int bufferSize = totalVertices * vertexSize;
 
-        MeshData meshData = null;
         try (ByteBufferBuilder byteBuffer = ByteBufferBuilder.exactlySized(bufferSize)) {
-            BufferBuilder builder = new BufferBuilder(byteBuffer, VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+            BufferBuilder builder = new BufferBuilder(byteBuffer, PrimitiveTopology.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
             for (int ribbon = 0; ribbon < RIBBON_COUNT; ribbon++) {
                 if (ribbon > 0) {
@@ -153,75 +149,19 @@ public class AuroraSkyRenderer {
                 buildRibbonVertices(builder, ribbon, time, intensity);
             }
 
-            meshData = builder.build();
-            if (meshData == null) {
-                return;
+            try (MeshData mesh = builder.buildOrThrow();
+                 GpuBuffer vertices = RenderSystem.getDevice().createBuffer(() -> "Aurora ribbons", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer())) {
+                var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+                GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(event.getModelViewMatrix()));
+                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                        () -> "Aurora", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+                    pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
+                    RenderSystem.bindDefaultUniforms(pass);
+                    pass.setUniform("DynamicTransforms", transform);
+                    pass.setVertexBuffer(0, vertices.slice());
+                    pass.draw(totalVertices, 1, 0, 0);
+                }
             }
-
-            GpuBuffer vertexBuffer = getOrCreateVertexBuffer(bufferSize, meshData);
-            if (vertexBuffer == null) {
-                meshData.close();
-                return;
-            }
-
-            Minecraft mc = Minecraft.getInstance();
-            var renderTarget = mc.getMainRenderTarget();
-            if (renderTarget == null) {
-                meshData.close();
-                return;
-            }
-
-            var colorView = renderTarget.getColorTextureView();
-            var depthView = renderTarget.getDepthTextureView();
-            if (colorView == null) {
-                meshData.close();
-                return;
-            }
-
-            GpuBufferSlice transformSlice = RenderSystem.getDynamicUniforms().writeTransform(
-                    RenderSystem.getModelViewMatrix(),
-                    new Vector4f(1.0f, 1.0f, 1.0f, 1.0f),
-                    new Vector3f(0, 0, 0),
-                    new Matrix4f()
-            );
-
-            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
-                    .createRenderPass(
-                            () -> "Aurora",
-                            colorView,
-                            OptionalInt.empty(),
-                            depthView,
-                            OptionalDouble.empty()
-                    )) {
-                renderPass.setPipeline(getAuroraPipeline());
-                RenderSystem.bindDefaultUniforms(renderPass);
-                renderPass.setUniform("DynamicTransforms", transformSlice);
-                renderPass.setVertexBuffer(0, vertexBuffer);
-                renderPass.draw(0, totalVertices);
-            }
-        } finally {
-            if (meshData != null) {
-                meshData.close();
-            }
-        }
-    }
-
-    @Nullable
-    private static GpuBuffer getOrCreateVertexBuffer(int requiredSize, MeshData meshData) {
-        try {
-            if (cachedVertexBuffer != null) {
-                cachedVertexBuffer.close();
-            }
-            cachedVertexBufferSize = requiredSize;
-            cachedVertexBuffer = RenderSystem.getDevice().createBuffer(
-                    () -> "Aurora vertex buffer",
-                    GpuBuffer.USAGE_VERTEX,
-                    meshData.vertexBuffer()
-            );
-            return cachedVertexBuffer;
-        } catch (Exception e) {
-            Auroral.LOGGER.warn("Failed to create aurora vertex buffer", e);
-            return null;
         }
     }
 
@@ -343,11 +283,7 @@ public class AuroraSkyRenderer {
         return 1.0f;
     }
 
-    public static void dispose() {
+    public static void reset() {
         smoothedIntensity = 0.0f;
-        if (cachedVertexBuffer != null) {
-            cachedVertexBuffer.close();
-            cachedVertexBuffer = null;
-        }
     }
 }

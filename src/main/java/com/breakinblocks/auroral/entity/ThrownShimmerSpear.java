@@ -14,6 +14,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -134,7 +135,7 @@ public class ThrownShimmerSpear extends AbstractArrow {
         this.dealtDamage = true;
 
         if (this.level() instanceof ServerLevel serverLevel && target.hurtServer(serverLevel, damageSource, damage)) {
-            if (target.getType() == EntityType.ENDERMAN) {
+            if (target.getType() == EntityTypes.ENDERMAN) {
                 return;
             }
 

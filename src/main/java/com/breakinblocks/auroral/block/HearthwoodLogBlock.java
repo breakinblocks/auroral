@@ -2,7 +2,6 @@ package com.breakinblocks.auroral.block;
 
 import com.breakinblocks.auroral.registry.ModBlockEntities;
 import com.breakinblocks.auroral.registry.ModParticles;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -43,8 +42,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public class HearthwoodLogBlock extends BaseEntityBlock {
 
-    public static final MapCodec<HearthwoodLogBlock> CODEC = simpleCodec(HearthwoodLogBlock::new);
-
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
@@ -56,11 +53,6 @@ public class HearthwoodLogBlock extends BaseEntityBlock {
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(LIT, true)
             .setValue(AXIS, Direction.Axis.X));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:glacial_basin"
+        "recipes": "auroral:glacial_basin"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -2,7 +2,6 @@ package com.breakinblocks.auroral.block;
 
 import com.breakinblocks.auroral.registry.ModBlockEntities;
 import com.breakinblocks.auroral.registry.ModItems;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -45,8 +44,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public class SnowAngelBlock extends BaseEntityBlock {
 
-    public static final MapCodec<SnowAngelBlock> CODEC = simpleCodec(SnowAngelBlock::new);
-
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty PERMANENT = BooleanProperty.create("permanent");
 
@@ -57,11 +54,6 @@ public class SnowAngelBlock extends BaseEntityBlock {
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
             .setValue(PERMANENT, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

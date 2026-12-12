@@ -3,7 +3,6 @@ package com.breakinblocks.auroral.block;
 import com.breakinblocks.auroral.registry.ModBlocks;
 import com.breakinblocks.auroral.util.AuroraHelper;
 import com.breakinblocks.auroral.util.SnowBlockHelper;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -36,8 +36,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class AuroraBloomBlock extends BushBlock implements BonemealableBlock {
-
-    public static final MapCodec<AuroraBloomBlock> CODEC = simpleCodec(AuroraBloomBlock::new);
 
     public static final int MAX_AGE = 3;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
@@ -79,12 +77,6 @@ public class AuroraBloomBlock extends BushBlock implements BonemealableBlock {
         return bloom.setValue(SNOW_LOGGED, layer || snow.is(Blocks.POWDER_SNOW))
             .setValue(SNOW_LOGGED_LAYER, layer)
             .setValue(SNOW_LAYERS, layer ? snow.getValue(SnowLayerBlock.LAYERS) : 1);
-    }
-
-    @SuppressWarnings("unchecked")
-    @Override
-    public MapCodec<BushBlock> codec() {
-        return (MapCodec<BushBlock>) (MapCodec<?>) CODEC;
     }
 
     @Override
@@ -238,18 +230,18 @@ public class AuroraBloomBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
         return !isMaxAge(state);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
         // 75% chance of success
         return random.nextFloat() < 0.75f;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
         int newAge = Math.min(MAX_AGE, state.getValue(AGE) + 1);
         level.setBlock(pos, state.setValue(AGE, newAge), 2);
     }

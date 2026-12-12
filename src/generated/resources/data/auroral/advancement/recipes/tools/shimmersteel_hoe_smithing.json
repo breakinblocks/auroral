@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "auroral:shimmersteel_hoe_smithing"
+        "recipes": "auroral:shimmersteel_hoe_smithing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
