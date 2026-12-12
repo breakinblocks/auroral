@@ -5,6 +5,7 @@ import com.breakinblocks.auroral.client.ClientAuroraState;
 import com.breakinblocks.auroral.config.AuroralConfig;
 import com.breakinblocks.auroral.util.AuroraHelper;
 import com.breakinblocks.auroral.util.BiomeHelper;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -16,14 +17,12 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.util.context.ContextKey;
 import net.neoforged.api.distmarker.Dist;
@@ -31,15 +30,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
-
-import java.util.Optional;
-import java.util.OptionalDouble;
 
 /**
  * Custom sky renderer that adds aurora borealis ribbons to the sky.
- * Uses RenderLevelStageEvent to inject rendering after the sky.
  * Rewritten from skylblock modification originally implemented in 1.0.0
  */
 @EventBusSubscriber(modid = Auroral.MOD_ID, value = Dist.CLIENT)
@@ -75,14 +69,13 @@ public class AuroraSkyRenderer {
             .withColorTargetState(new ColorTargetState(new BlendFunction(
                     BlendFactor.SRC_ALPHA, BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ZERO)))
             .withCull(false)
-            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_STRIP)
             .build();
 
     @SubscribeEvent
     public static void registerPipeline(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(PIPELINE);
+        event.registerStaticPipeline(PIPELINE, RenderPassLayouts.COLOR_ONLY, RenderPassLayouts.COLOR_DEPTH);
     }
 
     @SubscribeEvent
@@ -122,9 +115,8 @@ public class AuroraSkyRenderer {
         event.getRenderState().setRenderData(INTENSITY, smoothedIntensity);
     }
 
-    @SubscribeEvent
-    public static void renderAurora(RenderLevelStageEvent.AfterSky event) {
-        LevelRenderState levelRenderState = event.getLevelRenderState();
+    public static void renderAurora(RenderPass pass) {
+        LevelRenderState levelRenderState = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState;
         float intensity = levelRenderState.getRenderDataOrDefault(INTENSITY, 0.0f);
         if (intensity <= 0.01f) {
             return;
@@ -151,16 +143,12 @@ public class AuroraSkyRenderer {
 
             try (MeshData mesh = builder.buildOrThrow();
                  GpuBuffer vertices = RenderSystem.getDevice().createBuffer(() -> "Aurora ribbons", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer())) {
-                var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-                GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(event.getModelViewMatrix()));
-                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                        () -> "Aurora", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
-                    pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
-                    RenderSystem.bindDefaultUniforms(pass);
-                    pass.setUniform("DynamicTransforms", transform);
-                    pass.setVertexBuffer(0, vertices.slice());
-                    pass.draw(totalVertices, 1, 0, 0);
-                }
+                GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(levelRenderState.cameraRenderState.viewRotationMatrix));
+                pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
+                RenderSystem.bindDefaultUniforms(pass);
+                pass.setUniform("DynamicTransforms", transform);
+                pass.setVertexBuffer(0, vertices.slice());
+                pass.draw(totalVertices, 1, 0, 0);
             }
         }
     }

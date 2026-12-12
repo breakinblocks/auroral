@@ -4,8 +4,7 @@ import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.block.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
-import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -17,7 +16,7 @@ public class ModBlocks {
     public static final DeferredBlock<GlacialBasinBlock> GLACIAL_BASIN = BLOCKS.registerBlock("glacial_basin",
         props -> new GlacialBasinBlock(props
             .strength(2.0f, 6.0f)
-            .sound(SoundType.GLASS)
+            .sound(BlockSoundSets.GLASS)
             .noOcclusion()
             .lightLevel(state -> state.getValue(GlacialBasinBlock.AURA_LEVEL) * 3)
         ));
@@ -25,7 +24,7 @@ public class ModBlocks {
     public static final DeferredBlock<ColdBrewingStandBlock> COLD_BREWING_STAND = BLOCKS.registerBlock("cold_brewing_stand",
         props -> new ColdBrewingStandBlock(props
             .strength(0.5f)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .noOcclusion()
             .lightLevel(state -> 1)
         ));
@@ -34,7 +33,7 @@ public class ModBlocks {
         props -> new HearthwoodLogBlock(props
             .mapColor(MapColor.WOOD)
             .strength(2.0f)
-            .sound(SoundType.WOOD)
+            .sound(BlockSoundSets.WOOD)
             .noOcclusion()
             .lightLevel(state -> state.getValue(HearthwoodLogBlock.LIT) ? 15 : 0)
         ));
@@ -44,7 +43,7 @@ public class ModBlocks {
             .mapColor(MapColor.ICE)
             .strength(0.5f)
             .friction(0.98f)
-            .sound(SoundType.GLASS)
+            .sound(BlockSoundSets.GLASS)
             .noOcclusion()
             .lightLevel(state -> 8)
         ));
@@ -54,7 +53,7 @@ public class ModBlocks {
             .mapColor(MapColor.PLANT)
             .noCollision()
             .instabreak()
-            .sound(SoundType.CROP)
+            .sound(BlockSoundSets.CROP)
             .pushReaction(PushReaction.POPPED)
         ));
 
@@ -63,7 +62,7 @@ public class ModBlocks {
             .mapColor(MapColor.SNOW)
             .noCollision()
             .instabreak()
-            .sound(SoundType.GRASS)
+            .sound(BlockSoundSets.GRASS)
             .pushReaction(PushReaction.POPPED)
             .randomTicks()
         ));
@@ -73,7 +72,7 @@ public class ModBlocks {
             .mapColor(MapColor.COLOR_PURPLE)
             .noCollision()
             .instabreak()
-            .sound(SoundType.GRASS)
+            .sound(BlockSoundSets.GRASS)
             .pushReaction(PushReaction.POPPED)
             .randomTicks()
         ));
@@ -83,7 +82,7 @@ public class ModBlocks {
             .mapColor(MapColor.SNOW)
             .noCollision()
             .instabreak()
-            .sound(SoundType.GRASS)
+            .sound(BlockSoundSets.GRASS)
             .pushReaction(PushReaction.POPPED)
             .lightLevel(state -> 8)
         ));
@@ -99,7 +98,7 @@ public class ModBlocks {
         props -> new AuroraLanternBlock(props
             .mapColor(MapColor.COLOR_LIGHT_BLUE)
             .strength(0.3f)
-            .sound(SoundType.LANTERN)
+            .sound(BlockSoundSets.LANTERN)
             .noOcclusion()
             .lightLevel(state -> 15)
         ));
@@ -109,7 +108,7 @@ public class ModBlocks {
             .mapColor(MapColor.SNOW)
             .noCollision()
             .instabreak()
-            .sound(SoundType.SNOW)
+            .sound(BlockSoundSets.SNOW)
             .pushReaction(PushReaction.POPPED)
         ));
 
@@ -117,7 +116,7 @@ public class ModBlocks {
         props -> new ShimmerSoilBlock(props
             .mapColor(MapColor.COLOR_LIGHT_BLUE)
             .strength(0.6f)
-            .sound(SoundType.GRAVEL)
+            .sound(BlockSoundSets.GRAVEL)
             .randomTicks()
         ));
 }

@@ -170,7 +170,7 @@ public class ColdBrewingStandMenu extends AbstractContainerMenu {
      */
     static class SnowballFuelSlot extends Slot {
         public SnowballFuelSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.FUEL);
         }
 
         @Override
@@ -198,7 +198,7 @@ public class ColdBrewingStandMenu extends AbstractContainerMenu {
         private final RecipeAccess recipeAccess;
 
         public IngredientsSlot(RecipeAccess recipeAccess, Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.INPUT);
             this.recipeAccess = recipeAccess;
         }
 
@@ -215,7 +215,7 @@ public class ColdBrewingStandMenu extends AbstractContainerMenu {
         private final RecipeAccess recipeAccess;
 
         public PotionSlot(RecipeAccess recipeAccess, Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.RESULT);
             this.recipeAccess = recipeAccess;
         }
 

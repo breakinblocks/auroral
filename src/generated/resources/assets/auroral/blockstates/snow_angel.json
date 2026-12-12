@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "auroral:block/snow_angel",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "auroral:block/snow_angel",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "auroral:block/snow_angel"
+    },
+    "facing=west": {
+      "model": "auroral:block/snow_angel",
+      "y": 90
+    }
+  }
+}

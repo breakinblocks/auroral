@@ -3,11 +3,12 @@ package com.breakinblocks.auroral.registry;
 import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.item.*;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SmithingTemplateItem;
@@ -115,11 +116,11 @@ public class ModItems {
 
     public static final DeferredItem<SpawnEggItem> AURORAL_NAUTILUS_SPAWN_EGG = ITEMS.registerItem(
         "auroral_nautilus_spawn_egg",
-        properties -> new SpawnEggItem(properties.spawnEgg(ModEntities.AURORAL_NAUTILUS.get())));
+        properties -> new SpawnEggItem(properties.dispensed(DispenseBehaviorIds.SPAWN_EGG).spawns(ModEntities.AURORAL_NAUTILUS.get())));
 
     public static final DeferredItem<SpawnEggItem> AURORAL_SNOWLETTE_SPAWN_EGG = ITEMS.registerItem(
         "auroral_snowlette_spawn_egg",
-        properties -> new SpawnEggItem(properties.spawnEgg(ModEntities.AURORAL_SNOWLETTE.get())));
+        properties -> new SpawnEggItem(properties.dispensed(DispenseBehaviorIds.SPAWN_EGG).spawns(ModEntities.AURORAL_SNOWLETTE.get())));
 
     public static final DeferredItem<AuroralGuideItem> GUIDE = ITEMS.registerItem("guide",
         props -> new AuroralGuideItem(props.stacksTo(1)));

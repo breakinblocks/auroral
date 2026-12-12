@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "auroral:block/aurora_bloom_stage3"
+  }
+}

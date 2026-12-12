@@ -1,0 +1,33 @@
+{
+  "parent": "auroral:root",
+  "criteria": {
+    "tamed_snowlette": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "auroral:auroral_snowlette"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.auroral_snowlette.description"
+    },
+    "icon": {
+      "id": "auroral:auroral_snowlette_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.auroral.auroral_snowlette.title"
+    }
+  },
+  "requirements": [
+    [
+      "tamed_snowlette"
+    ]
+  ]
+}

@@ -2,7 +2,7 @@
 
 > *"The sky gives, the ice remembers."*
 
-A comprehensive winter expansion mod for Minecraft 26.3 (NeoForge 26.3.0.119) centered around celestial energy, mystical metallurgy, and specialized survival.
+A comprehensive winter expansion mod for Minecraft 26.4 (NeoForge 26.4.0.25-beta) centered around celestial energy, mystical metallurgy, and specialized survival.
 
 ## Overview
 
@@ -58,13 +58,13 @@ Bypass the Nether for your alchemical needs:
 
 ## Requirements
 
-- Minecraft 26.3
-- NeoForge 26.3.0.119+
+- Minecraft 26.4
+- NeoForge 26.4.0.25-beta+
 - Java 25
 
 ## Optional Dependencies
 
-- [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) - Shows Aurora status and block information tooltips
+- [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) provides aurora and block tooltips. Jade 26.4.1 loads on dedicated servers but crashes during client startup with NeoForge 26.4.0.25-beta.
 - [GuideMe](https://www.curseforge.com/minecraft/mc-mods/guideme) - In-game guidebook for Auroral mechanics
 
 ## Configuration
@@ -89,8 +89,8 @@ This project is licensed under the PolyForm Shield License 1.0.0 AND PolyForm Pe
 ## Credits
 
 - **Author**: Saereth
-- **Minecraft Version**: 26.3
-- **Mod Loader**: NeoForge 26.3.0.119
+- **Minecraft Version**: 26.4
+- **Mod Loader**: NeoForge 26.4.0.25-beta
 
 ---
 

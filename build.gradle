@@ -79,11 +79,11 @@ repositories {
 
 dependencies {
     // JEI - Just Enough Items
-    compileOnly("mezz.jei:jei-26.3-neoforge-api:31.25.0.136")
-    runtimeOnly("mezz.jei:jei-26.3-neoforge:31.25.0.136")
+    compileOnly("mezz.jei:jei-26.4-neoforge-api:32.3.0.7")
+    runtimeOnly("mezz.jei:jei-26.4-neoforge:32.3.0.7")
 
-    // Jade - Block info tooltips
-    implementation("maven.modrinth:jade:26.3.5+neoforge")
+    // Jade 26.4.1 references a client event removed in NeoForge 26.4.0.6-beta.
+    compileOnly("maven.modrinth:jade:26.4.1+neoforge")
 
     // GuideME - In-game guidebook (optional)
     implementation("org.appliedenergistics:guideme:${guideme_version}")

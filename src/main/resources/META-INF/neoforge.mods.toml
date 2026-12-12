@@ -9,6 +9,9 @@ description = '''
 Auroral - A winter expansion mod centered around celestial energy and cozy vibes.
 '''
 
+[[mixins]]
+config = "auroral.mixins.json"
+
 [[dependencies.auroral]]
 modId = "neoforge"
 type = "required"

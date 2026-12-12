@@ -1,0 +1,31 @@
+{
+  "parent": "auroral:root",
+  "criteria": {
+    "has_aurora_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:aurora_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.aurora_shard.description"
+    },
+    "icon": {
+      "id": "auroral:aurora_shard"
+    },
+    "title": {
+      "translate": "advancement.auroral.aurora_shard.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_aurora_shard"
+    ]
+  ]
+}

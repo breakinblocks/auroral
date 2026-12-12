@@ -1,0 +1,35 @@
+{
+  "parent": "auroral:root",
+  "criteria": {
+    "ride_nautilus": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "auroral:auroral_nautilus"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:started_riding"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.ride_nautilus.description"
+    },
+    "icon": {
+      "id": "auroral:auroral_nautilus_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.auroral.ride_nautilus.title"
+    }
+  },
+  "requirements": [
+    [
+      "ride_nautilus"
+    ]
+  ]
+}

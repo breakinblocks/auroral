@@ -11,7 +11,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.util.Mth;
 
 /**
  * Model for the Auroral Nautilus.
@@ -80,8 +79,8 @@ public class AuroralNautilusModel extends EntityModel<AuroralNautilusRenderState
     }
 
     private void applyBodyRotation(float yRot, float xRot) {
-        yRot = Mth.clamp(yRot, -10.0F, 10.0F);
-        xRot = Mth.clamp(xRot, -10.0F, 10.0F);
+        yRot = Math.clamp(yRot, -10.0F, 10.0F);
+        xRot = Math.clamp(xRot, -10.0F, 10.0F);
         this.body.yRot = yRot * ((float) Math.PI / 180.0F);
         this.body.xRot = xRot * ((float) Math.PI / 180.0F);
     }

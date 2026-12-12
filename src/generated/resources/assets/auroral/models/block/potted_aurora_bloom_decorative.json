@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/flower_pot_cross",
+  "textures": {
+    "plant": "auroral:block/aurora_bloom_stage3"
+  }
+}

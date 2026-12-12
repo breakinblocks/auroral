@@ -1,0 +1,31 @@
+{
+  "parent": "auroral:glacial_basin",
+  "criteria": {
+    "has_shimmerweave_fabric": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmerweave_fabric"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.shimmerweave_fabric.description"
+    },
+    "icon": {
+      "id": "auroral:shimmerweave_fabric"
+    },
+    "title": {
+      "translate": "advancement.auroral.shimmerweave_fabric.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_shimmerweave_fabric"
+    ]
+  ]
+}

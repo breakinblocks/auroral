@@ -1,13 +1,13 @@
 package com.breakinblocks.auroral.events;
 
 import com.breakinblocks.auroral.Auroral;
+import com.breakinblocks.auroral.block.SnowAngelBlock;
 import com.breakinblocks.auroral.registry.ModBlocks;
 import com.breakinblocks.auroral.registry.ModParticles;
 import com.breakinblocks.auroral.util.SnowBlockHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -63,13 +63,14 @@ public class SnowAngelEventHandler {
         // Create the snow angel facing opposite to the player's direction
         Direction facing = player.getDirection().getOpposite();
         BlockState angelState = ModBlocks.SNOW_ANGEL.get().defaultBlockState()
-            .setValue(com.breakinblocks.auroral.block.SnowAngelBlock.FACING, facing);
+            .setValue(SnowAngelBlock.FACING, facing);
 
         // Place the snow angel
         level.setBlockAndUpdate(angelPos, angelState);
 
         // Play sound and spawn particles
-        level.playSound(null, angelPos, SoundEvents.SNOW_PLACE, SoundSource.BLOCKS, 1.0f, 1.2f);
+        angelState.getSounds(level, angelPos, player).placeSound().ifPresent(sound ->
+            level.playSound(null, angelPos, sound, SoundSource.BLOCKS, 1.0f, 1.2f));
 
         if (level instanceof ServerLevel serverLevel) {
             // Spawn shimmer particles around the snow angel

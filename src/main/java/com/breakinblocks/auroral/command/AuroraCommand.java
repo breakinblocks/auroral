@@ -6,13 +6,13 @@ import com.breakinblocks.auroral.registry.ModDataAttachments.AuroraState;
 import com.breakinblocks.auroral.util.AuroraHelper;
 import com.breakinblocks.auroral.util.BiomeHelper;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -27,11 +27,11 @@ public class AuroraCommand {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         dispatcher.register(Commands.literal("aurora")
-            .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) // Op level 2
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)) // Op level 2
             .then(Commands.literal("start")
                 .executes(ctx -> startAurora(ctx, DEFAULT_DURATION))
-                .then(Commands.argument("duration", IntegerArgumentType.integer(100, 240000))
-                    .executes(ctx -> startAurora(ctx, IntegerArgumentType.getInteger(ctx, "duration")))
+                .then(Commands.argument("duration", IntegerArgument.integer(100, 240000))
+                    .executes(ctx -> startAurora(ctx, IntegerArgument.getInteger(ctx, "duration")))
                 )
             )
             .then(Commands.literal("stop")

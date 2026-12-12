@@ -1,0 +1,31 @@
+{
+  "parent": "auroral:glacial_basin",
+  "criteria": {
+    "has_aurora_lantern": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:aurora_lantern"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.aurora_lantern.description"
+    },
+    "icon": {
+      "id": "auroral:aurora_lantern"
+    },
+    "title": {
+      "translate": "advancement.auroral.aurora_lantern.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_aurora_lantern"
+    ]
+  ]
+}

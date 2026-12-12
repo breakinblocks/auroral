@@ -157,7 +157,7 @@ public class StarShotEntity extends Projectile {
                 damage = EnchantmentHelper.modifyDamage(serverLevel, weapon, target, damageSource, (float) damage);
             }
 
-            int finalDamage = Mth.ceil(Mth.clamp(velocity * damage, 0.0, Integer.MAX_VALUE));
+            int finalDamage = Mth.ceil(Math.clamp(velocity * damage, 0.0, Integer.MAX_VALUE));
             int previousFireTicks = target.getRemainingFireTicks();
             boolean enderman = target.is(EntityTypes.ENDERMAN);
             if (this.isOnFire() && !enderman) {

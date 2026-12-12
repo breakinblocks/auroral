@@ -1,0 +1,97 @@
+{
+  "parent": "auroral:shimmersteel_ingot",
+  "criteria": {
+    "has_axe": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmersteel_axe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_bow": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmersteel_bow"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_hoe": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmersteel_hoe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_pickaxe": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmersteel_pickaxe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_shovel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmersteel_shovel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_sword": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmersteel_sword"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.shimmersteel_tools.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "auroral:shimmersteel_pickaxe"
+    },
+    "title": {
+      "translate": "advancement.auroral.shimmersteel_tools.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_pickaxe"
+    ],
+    [
+      "has_axe"
+    ],
+    [
+      "has_shovel"
+    ],
+    [
+      "has_hoe"
+    ],
+    [
+      "has_sword"
+    ],
+    [
+      "has_bow"
+    ]
+  ]
+}

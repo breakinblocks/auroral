@@ -12,7 +12,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 public class ModLanguageProvider extends LanguageProvider {
 
     public ModLanguageProvider(PackOutput output) {
-        super(output, Auroral.MOD_ID, "en_us");
+        super(output, "en_us");
     }
 
     @Override

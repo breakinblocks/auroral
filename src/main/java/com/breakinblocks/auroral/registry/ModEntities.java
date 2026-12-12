@@ -9,9 +9,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
-import java.util.function.Supplier;
 
 public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
@@ -21,7 +20,7 @@ public class ModEntities {
     public static final ResourceKey<EntityType<?>> STAR_SHOT_KEY =
         ResourceKey.create(Registries.ENTITY_TYPE, Auroral.id("star_shot"));
 
-    public static final Supplier<EntityType<StarShotEntity>> STAR_SHOT =
+    public static final DeferredHolder<EntityType<?>, EntityType<StarShotEntity>> STAR_SHOT =
         ENTITIES.register("star_shot", () ->
             EntityType.Builder.<StarShotEntity>of(StarShotEntity::new, MobCategory.MISC)
                 .sized(0.25F, 0.25F)
@@ -33,7 +32,7 @@ public class ModEntities {
     public static final ResourceKey<EntityType<?>> AURORAL_NAUTILUS_KEY =
         ResourceKey.create(Registries.ENTITY_TYPE, Auroral.id("auroral_nautilus"));
 
-    public static final Supplier<EntityType<AuroralNautilusEntity>> AURORAL_NAUTILUS =
+    public static final DeferredHolder<EntityType<?>, EntityType<AuroralNautilusEntity>> AURORAL_NAUTILUS =
         ENTITIES.register("auroral_nautilus", () ->
             EntityType.Builder.<AuroralNautilusEntity>of(AuroralNautilusEntity::new, MobCategory.AMBIENT)
                 .sized(0.8F, 0.6F)
@@ -46,7 +45,7 @@ public class ModEntities {
     public static final ResourceKey<EntityType<?>> THROWN_SHIMMER_SPEAR_KEY =
         ResourceKey.create(Registries.ENTITY_TYPE, Auroral.id("thrown_shimmer_spear"));
 
-    public static final Supplier<EntityType<ThrownShimmerSpear>> THROWN_SHIMMER_SPEAR =
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownShimmerSpear>> THROWN_SHIMMER_SPEAR =
         ENTITIES.register("thrown_shimmer_spear", () ->
             EntityType.Builder.<ThrownShimmerSpear>of(ThrownShimmerSpear::new, MobCategory.MISC)
                 .sized(0.5F, 0.5F)
@@ -59,7 +58,7 @@ public class ModEntities {
     public static final ResourceKey<EntityType<?>> AURORAL_SNOWLETTE_KEY =
         ResourceKey.create(Registries.ENTITY_TYPE, Auroral.id("auroral_snowlette"));
 
-    public static final Supplier<EntityType<AuroralSnowletteEntity>> AURORAL_SNOWLETTE =
+    public static final DeferredHolder<EntityType<?>, EntityType<AuroralSnowletteEntity>> AURORAL_SNOWLETTE =
         ENTITIES.register("auroral_snowlette", () ->
             EntityType.Builder.<AuroralSnowletteEntity>of(AuroralSnowletteEntity::new, MobCategory.CREATURE)
                 .sized(0.175F, 0.5F)  // 1/4 size of Snow Golem (0.7, 1.9)

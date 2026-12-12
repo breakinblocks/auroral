@@ -1,0 +1,31 @@
+{
+  "parent": "auroral:root",
+  "criteria": {
+    "has_cold_brewing_stand": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:cold_brewing_stand"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.cold_brewing_stand.description"
+    },
+    "icon": {
+      "id": "auroral:cold_brewing_stand"
+    },
+    "title": {
+      "translate": "advancement.auroral.cold_brewing_stand.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_cold_brewing_stand"
+    ]
+  ]
+}

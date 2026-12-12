@@ -23,7 +23,7 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
@@ -194,7 +194,7 @@ public class AuroralNautilusEntity extends Animal implements PlayerRideable, Pla
     }
 
     public void setNautilusSize(int size) {
-        this.entityData.set(ID_SIZE, Mth.clamp(size, 0, 3));
+        this.entityData.set(ID_SIZE, Math.clamp(size, 0, 3));
     }
 
     private void updateNautilusSizeInfo() {
@@ -253,7 +253,7 @@ public class AuroralNautilusEntity extends Animal implements PlayerRideable, Pla
             if (!this.level().isClientSide()) {
                 this.setSitting(!this.isSitting());
                 this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    this.isSitting() ? SoundEvents.AMETHYST_BLOCK_PLACE : SoundEvents.AMETHYST_BLOCK_HIT,
+                    this.isSitting() ? SoundEvents.AMETHYST_BLOCK.placeSound().orElseThrow() : SoundEvents.AMETHYST_BLOCK.hitSound().orElseThrow(),
                     SoundSource.NEUTRAL, 0.5F, 1.0F);
             }
             return InteractionResult.SUCCESS;
@@ -341,7 +341,7 @@ public class AuroralNautilusEntity extends Animal implements PlayerRideable, Pla
         this.setBoostRemaining(boostDuration);
 
         this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
-            SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.NEUTRAL,
+            SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value(), SoundSource.NEUTRAL,
             0.8F, 1.2F + chargePercent * 0.3F);
 
         if (this.level() instanceof ServerLevel serverLevel) {
@@ -539,7 +539,7 @@ public class AuroralNautilusEntity extends Animal implements PlayerRideable, Pla
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
         // Flying creature - no fall damage
     }
 
@@ -610,12 +610,12 @@ public class AuroralNautilusEntity extends Animal implements PlayerRideable, Pla
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.AMETHYST_BLOCK_BREAK;
+        return SoundEvents.AMETHYST_BLOCK.breakSound().orElseThrow().value();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.AMETHYST_CLUSTER_BREAK;
+        return SoundEvents.AMETHYST_CLUSTER.breakSound().orElseThrow().value();
     }
 
     @Override
@@ -688,7 +688,7 @@ public class AuroralNautilusEntity extends Animal implements PlayerRideable, Pla
         }
     }
 
-    static class NautilusLookControl extends LookControl {
+    static class NautilusLookControl extends StandardLookControl {
         public NautilusLookControl(Mob mob) {
             super(mob);
         }

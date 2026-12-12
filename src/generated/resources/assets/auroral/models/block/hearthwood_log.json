@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/campfire_off",
+  "textures": {
+    "log": "auroral:block/hearthwood_log",
+    "particle": "auroral:block/hearthwood_log"
+  }
+}

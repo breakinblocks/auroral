@@ -1,0 +1,96 @@
+{
+  "aurora_ambient": {
+    "sounds": [
+      {
+        "name": "auroral:aurora/ambient",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.auroral.aurora_ambient"
+  },
+  "aurora_end": {
+    "sounds": [
+      "auroral:aurora/end"
+    ],
+    "subtitle": "subtitles.auroral.aurora_end"
+  },
+  "aurora_music": {
+    "sounds": [
+      {
+        "name": "auroral:aurora/ambient",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.auroral.aurora_music"
+  },
+  "aurora_start": {
+    "sounds": [
+      "auroral:aurora/start"
+    ],
+    "subtitle": "subtitles.auroral.aurora_start"
+  },
+  "basin_fill": {
+    "sounds": [
+      "auroral:block/basin_fill"
+    ],
+    "subtitle": "subtitles.auroral.basin_fill"
+  },
+  "basin_infuse": {
+    "sounds": [
+      "auroral:block/basin_infuse"
+    ],
+    "subtitle": "subtitles.auroral.basin_infuse"
+  },
+  "hearthwood_log_crackle": {
+    "sounds": [
+      {
+        "name": "auroral:block/hearthwood_log_crackle",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.auroral.hearthwood_log_crackle"
+  },
+  "hearthwood_log_ignite": {
+    "sounds": [
+      "auroral:block/hearthwood_log_ignite"
+    ],
+    "subtitle": "subtitles.auroral.hearthwood_log_ignite"
+  },
+  "nautilus_ambient": {
+    "sounds": [
+      "auroral:entity/nautilus/ambient1",
+      "auroral:entity/nautilus/ambient2"
+    ],
+    "subtitle": "subtitles.auroral.nautilus_ambient"
+  },
+  "nautilus_death": {
+    "sounds": [
+      "auroral:entity/nautilus/death"
+    ],
+    "subtitle": "subtitles.auroral.nautilus_death"
+  },
+  "nautilus_spawn": {
+    "sounds": [
+      "auroral:entity/nautilus/spawn"
+    ],
+    "subtitle": "subtitles.auroral.nautilus_spawn"
+  },
+  "skates_slide": {
+    "sounds": [
+      "auroral:item/skates_slide"
+    ],
+    "subtitle": "subtitles.auroral.skates_slide"
+  },
+  "star_shot_fire": {
+    "sounds": [
+      "auroral:item/star_shot_fire"
+    ],
+    "subtitle": "subtitles.auroral.star_shot_fire"
+  },
+  "star_shot_impact": {
+    "sounds": [
+      "auroral:item/star_shot_impact"
+    ],
+    "subtitle": "subtitles.auroral.star_shot_impact"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "auroral:root",
+  "criteria": {
+    "has_glacial_basin": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:glacial_basin"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.glacial_basin.description"
+    },
+    "icon": {
+      "id": "auroral:glacial_basin"
+    },
+    "title": {
+      "translate": "advancement.auroral.glacial_basin.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_glacial_basin"
+    ]
+  ]
+}

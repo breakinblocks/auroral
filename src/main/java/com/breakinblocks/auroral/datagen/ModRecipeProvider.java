@@ -1,29 +1,43 @@
 package com.breakinblocks.auroral.datagen;
 
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.data.worldgen.BootstrapContext;
 import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.block.GlacialBasinBlock;
 import com.breakinblocks.auroral.recipe.BasinInfusionRecipe;
+import com.breakinblocks.auroral.recipe.BrewingCondition;
 import com.breakinblocks.auroral.registry.ModBlocks;
 import com.breakinblocks.auroral.registry.ModItems;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.predicates.PotionsPredicate;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.BrewingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PotionIngredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.List;
 
 /**
  * Data generator for crafting recipes.
@@ -35,6 +49,21 @@ public class ModRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes() {
+        var crafting = RecipeBuilder.createCraftingCommonInfo(true);
+        var misc = RecipeBuilder.createCraftingBookInfo(RecipeCategory.MISC, "");
+        this.output.accept(ResourceKey.create(Registries.RECIPE, Auroral.id("auroral_guide")),
+            new ShapelessRecipe(crafting, misc, new ItemStackTemplate(ModItems.GUIDE.get()),
+                List.of(Ingredient.of(Items.BOOK), Ingredient.of(Items.SNOWBALL))), null);
+        var leek = Ingredient.of(ModItems.GLOW_LEEK.get());
+        this.output.accept(ResourceKey.create(Registries.RECIPE, Auroral.id("glowstone_dust_from_glow_leeks")),
+            new ShapelessRecipe(crafting, misc, new ItemStackTemplate(Items.GLOWSTONE_DUST),
+                List.of(leek, leek, leek, leek)), null);
+
+        for (Item bottle : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) {
+            brewing(bottle, Potions.WATER, ModItems.FROZEN_PETALS.get(), Potions.AWKWARD, BrewingCondition.FROZEN_PETALS);
+            brewing(bottle, Potions.AWKWARD, ModItems.GLOW_LEEK.get(), Potions.NIGHT_VISION, BrewingCondition.GLOW_LEEK);
+        }
+
         // Glacial Basin: Stone + Blue Ice + Iron base
         ShapedRecipeBuilder.shaped(items, RecipeCategory.DECORATIONS, ModBlocks.GLACIAL_BASIN.get())
             .pattern("S S")
@@ -320,5 +349,13 @@ public class ModRecipeProvider extends RecipeProvider {
     private void basinInfusion(String name, Ingredient ingredient, Item result, int auraCost) {
         this.output.accept(ResourceKey.create(Registries.RECIPE, Auroral.id("basin_infusion/" + name)),
             new BasinInfusionRecipe(ingredient, new ItemStackTemplate(result), auraCost), null);
+    }
+
+    private void brewing(Item bottle, Holder<Potion> input, Item reagent, Holder<Potion> result, BrewingCondition condition) {
+        String name = "brewing/" + BuiltInRegistries.ITEM.getKey(bottle).getPath() + "_"
+            + input.unwrapKey().orElseThrow().identifier().getPath() + "_" + BuiltInRegistries.ITEM.getKey(reagent).getPath();
+        var recipe = new BrewingRecipe(PotionIngredient.of(bottle, PotionsPredicate.ofPotion(input)), PotionIngredient.of(reagent),
+            new ItemStackTemplate(bottle, DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, new PotionContents(result)).build()));
+        this.output.accept(ResourceKey.create(Registries.RECIPE, Auroral.id(name)), recipe, null, condition);
     }
 }

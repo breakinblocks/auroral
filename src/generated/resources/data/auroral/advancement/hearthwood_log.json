@@ -1,0 +1,31 @@
+{
+  "parent": "auroral:root",
+  "criteria": {
+    "has_hearthwood_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:hearthwood_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.hearthwood_log.description"
+    },
+    "icon": {
+      "id": "auroral:hearthwood_log"
+    },
+    "title": {
+      "translate": "advancement.auroral.hearthwood_log.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_hearthwood_log"
+    ]
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "parent": "auroral:shimmerweave_fabric",
+  "criteria": {
+    "has_goggles": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmerweave_goggles"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_leggings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmerweave_leggings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_skates": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmerweave_skates"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_tunic": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmerweave_tunic"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.shimmerweave_armor.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "auroral:shimmerweave_tunic"
+    },
+    "title": {
+      "translate": "advancement.auroral.shimmerweave_armor.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_goggles"
+    ],
+    [
+      "has_tunic"
+    ],
+    [
+      "has_leggings"
+    ],
+    [
+      "has_skates"
+    ]
+  ]
+}

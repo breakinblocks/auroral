@@ -1,6 +1,5 @@
 package com.breakinblocks.auroral.datagen;
 
-import com.breakinblocks.auroral.Auroral;
 import com.breakinblocks.auroral.registry.ModItems;
 import com.breakinblocks.auroral.registry.ModTags;
 import net.minecraft.core.HolderLookup;
@@ -18,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 public class ModItemTagsProvider extends ItemTagsProvider {
 
     public ModItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Auroral.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

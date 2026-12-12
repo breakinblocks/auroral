@@ -1,0 +1,70 @@
+{
+  "parent": "auroral:aurora_lantern",
+  "criteria": {
+    "kill_warden_with_lantern_mainhand": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:warden"
+          }
+        },
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "auroral:aurora_lantern"
+              }
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "kill_warden_with_lantern_offhand": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:warden"
+          }
+        },
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "offhand": {
+                "items": "auroral:aurora_lantern"
+              }
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.warden_slayer.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "id": "auroral:aurora_lantern"
+    },
+    "title": {
+      "translate": "advancement.auroral.warden_slayer.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_warden_with_lantern_mainhand",
+      "kill_warden_with_lantern_offhand"
+    ]
+  ]
+}

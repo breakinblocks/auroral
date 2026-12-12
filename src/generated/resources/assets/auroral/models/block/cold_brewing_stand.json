@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/brewing_stand",
+  "textures": {
+    "base": "auroral:block/cold_brewing_stand_base",
+    "stand": "auroral:block/cold_brewing_stand"
+  }
+}

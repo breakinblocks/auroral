@@ -1,0 +1,31 @@
+{
+  "parent": "auroral:shimmersteel_ingot",
+  "criteria": {
+    "has_shimmer_spear": {
+      "conditions": {
+        "items": [
+          {
+            "items": "auroral:shimmer_spear"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.auroral.shimmer_spear.description"
+    },
+    "icon": {
+      "id": "auroral:shimmer_spear"
+    },
+    "title": {
+      "translate": "advancement.auroral.shimmer_spear.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_shimmer_spear"
+    ]
+  ]
+}

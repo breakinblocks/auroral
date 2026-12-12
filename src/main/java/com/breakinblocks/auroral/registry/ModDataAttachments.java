@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 public class ModDataAttachments {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
-        DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Auroral.MOD_ID);
+        DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Auroral.MOD_ID);
 
     /**
      * Aurora state stored on ServerLevel to track if aurora is currently active.

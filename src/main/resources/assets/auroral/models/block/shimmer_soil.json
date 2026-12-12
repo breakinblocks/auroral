@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/template_cube_bottom_top_indented",
-  "textures": {
-    "bottom": "auroral:block/shimmer_soil_side",
-    "side": "auroral:block/shimmer_soil_side",
-    "top": "auroral:block/shimmer_soil_top"
-  }
-}
